@@ -22,7 +22,10 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
+      - name: Sorgenti
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -76,7 +79,10 @@ jobs:
           - { rid: osx-arm64,        nome: osx-arm64,        w7: false, os: macos-latest }
           - { rid: osx-x64,          nome: osx-x64,          w7: false, os: macos-latest }
     steps:
-      - uses: actions/checkout@v4
+      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
+      - name: Sorgenti
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -114,7 +120,10 @@ jobs:
     needs: [ pacchetti ]
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
+      - name: Sorgenti
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/download-artifact@v4
         with:
           path: zip
@@ -159,7 +168,10 @@ jobs:
           - { gruppo: arm, os: ubuntu-24.04-arm }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
+      - name: Sorgenti
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/download-artifact@v4
         with:
           path: zip
@@ -208,7 +220,10 @@ jobs:
     needs: [ pacchetti ]
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
+      - name: Sorgenti
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/download-artifact@v4
         with:
           path: zip
@@ -233,7 +248,10 @@ jobs:
     needs: [ pacchetti, installatori-windows, installatori-linux, installatori-mac ]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
+      - name: Sorgenti
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - name: Versione
         run: echo "VER=$(tr -d ' \r\n' < VERSION)" >> $GITHUB_ENV
       - uses: actions/download-artifact@v4
@@ -249,6 +267,6 @@ jobs:
         with:
           name: YA-HISTO ${{ env.VER }}
           tag_name: v${{ env.VER }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ github.ref_name }}
           body_path: .github/release.md
           files: dist/*
