@@ -345,7 +345,7 @@ namespace YaHisto.UI
             if (righe.Count > 0)
             {
                 s.Children.Add(Titolo(Lingua.L("Paesi del " + y + " in ordine di arrivo (* = zona stimata)", y + " countries in order worked (* = estimated zone)")));
-                s.Children.Add(Pal.Tabella(new[] { Lingua.L("Paese", "Country"), Lingua.L("Prefisso", "Prefix"), Lingua.L("Zona", "Zone"), "Primo QSO", Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band") }, righe, 2));
+                s.Children.Add(Pal.Tabella(new[] { Lingua.L("Paese", "Country"), Lingua.L("Prefisso", "Prefix"), Lingua.L("Zona", "Zone"), Lingua.L("Primo QSO", "First QSO"), Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band") }, righe, 2));
             }
             s.Children.Add(new TextBlock
             {
