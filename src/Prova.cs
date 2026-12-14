@@ -83,6 +83,10 @@ namespace YaHisto
             oggi.Sort();
             foreach (var t in oggi) l.Add(Uno(rnd, t, pesoTot, 12, "2m"));
             l.Add(new R { T = fino.AddMinutes(16 * 60 + 41), Call = "OK1KT", Grid = "JO70", Band = "2m", Mode = "FT8", F = 144.174 });
+            // locatori sbagliati da scartare (IK2JUG in AK92 e' il caso visto da IU5HIU Simona)
+            l.Add(new R { T = new DateTime(2026, 9, 2, 18, 12, 0), Call = "IK2JUG", Grid = "AK92", Band = "2m", Mode = "FT8", F = 144.174 });
+            l.Add(new R { T = new DateTime(2026, 7, 18, 9, 40, 0), Call = "9A2AB", Grid = "RR73", Band = "2m", Mode = "FT8", F = 144.174 });
+            l.Add(new R { T = new DateTime(2025, 5, 4, 15, 3, 0), Call = "SV1ABC", Grid = "FN42", Band = "6m", Mode = "FT8", F = 50.313 });
             l.Sort((a, b) => a.T.CompareTo(b.T));
             return l;
         }

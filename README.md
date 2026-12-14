@@ -8,6 +8,8 @@
 - Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
 - Giornata di lavoro che comincia all'ora che vuoi (ora locale, predefinita 07:00).
 - Italiano e inglese.
+- Finestrina verticale o striscia orizzontale.
+- Locatori incompatibili con il nominativo scartati da quadrati e ODX, con l'elenco da correggere.
 - Numeri per script esterni: `YA-HISTO --say-qso-wrk-day`, `--say-all`, `--json` (elenco con `--help`).
 
 <p><img src="docs/schermate/01-principale.png" width="260" align="top"> <img src="docs/schermate/02-mesi-e-anni.png" width="560" align="top"></p>
@@ -19,7 +21,7 @@ e l'elenco completo è in `SHA256SUMS.txt`.
 *QSO counter and ADIF statistics (WSJT-X log): QSO/hour, months and years, bands and grid squares, CQ DX Marathon.*
 
 ## Grazie
-- IU5HIU Simona: versione inglese e parametri per script
+- IU5HIU Simona: versione inglese, parametri per script, striscia orizzontale, controllo dei locatori
 
 ## Riconoscimenti
 - cty.dat di Jim Reisert AD1C ([country-files.com](https://www.country-files.com))

@@ -17,7 +17,7 @@ namespace YaHisto.UI
         readonly ListBox lista;
         readonly List<string> file;
         readonly TextBox loc;
-        readonly CheckBox davanti;
+        readonly CheckBox davanti, orizz;
         readonly TextBlock ctyStato;
         readonly ComboBox inizio, lingua;
 
@@ -75,10 +75,11 @@ namespace YaHisto.UI
             rg.Children.Add(Pal.T(Lingua.L("(ora locale)", "(local time)"), 11, null, Pal.Grigio));
             rg.Children.Add(Pal.T(Lingua.L("Lingua", "Language"), 12)); rg.Children.Add(lingua);
             ToolTip.SetTip(inizio, Lingua.L("Per chi opera fino a notte: con 07:00 i QSO dalle 7 di mattina alle 6:59 del giorno dopo sono nella stessa giornata.", "For late operators: with 07:00, QSOs from 7 in the morning to 6:59 the next day belong to the same day."));
+            orizz = new CheckBox { Content = Lingua.L("Finestrina orizzontale (striscia)", "Horizontal strip instead of the small window"), IsChecked = A.Imp.GetBool("orizzontale"), FontSize = 12 };
             var rl = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             rl.Children.Add(Pal.T(Lingua.L("Mio locatore", "My locator"), 12)); rl.Children.Add(loc);
             rl.Children.Add(Pal.T(Lingua.L("(vuoto = MY_GRIDSQUARE dei QSO)", "(empty = MY_GRIDSQUARE of the QSOs)"), 11, null, Pal.Grigio));
-            corpo.Children.Add(Pal.Scheda(new StackPanel { Spacing = 6, Children = { Pal.T(Lingua.L("Stazione, giornata e lingua", "Station, work day and language"), 12, FontWeight.SemiBold), rl, rg, davanti } }, new Thickness(12, 10)));
+            corpo.Children.Add(Pal.Scheda(new StackPanel { Spacing = 6, Children = { Pal.T(Lingua.L("Stazione, giornata e lingua", "Station, work day and language"), 12, FontWeight.SemiBold), rl, rg, davanti, orizz } }, new Thickness(12, 10)));
 
             // cty.dat
             ctyStato = new TextBlock { FontSize = 12, Foreground = Pal.Grigio, TextWrapping = TextWrapping.Wrap };
@@ -129,6 +130,9 @@ namespace YaHisto.UI
             if (inizio.SelectedIndex >= 0) { Giornata.Ora = inizio.SelectedIndex; A.Imp.Set("inizio_giornata", Giornata.Ora); }
             string lg = lingua.SelectedIndex == 1 ? "it" : lingua.SelectedIndex == 2 ? "en" : "auto";
             bool cambiaLingua = lg != A.Imp.Get("lingua", "auto");
+            bool o = orizz.IsChecked == true;
+            bool cambiaForma = o != A.Imp.GetBool("orizzontale");
+            A.Imp.Set("orizzontale", o);
             A.Imp.Set("lingua", lg);
             var prima = A.Sorgenti.Select(s => s.Percorso).ToList();
             if (!prima.SequenceEqual(file))
@@ -138,7 +142,7 @@ namespace YaHisto.UI
             }
             else A.Versione++;
             Close();
-            if (cambiaLingua)
+            if (cambiaLingua || cambiaForma)
             {
                 // nuova lingua: si ricostruisce la finestrina (la finestra statistiche si chiude)
                 Lingua.Imposta(lg);

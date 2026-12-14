@@ -17,13 +17,14 @@ namespace YaHisto
         public string Prefisso;     // prefisso principale (con * per le entita' non DXCC)
         public int Cq;
         public string Continente;
+        public double Lat, Lon;     // centro del paese (cty.dat ha la longitudine positiva a ovest: qui e' gia' girata, est positiva)
         public bool NonDxcc => Prefisso.StartsWith("*");
         public override string ToString() => Nome;
     }
 
     public sealed class Cty
     {
-        sealed class Voce { public CtyEntity E; public int Cq; }
+        sealed class Voce { public CtyEntity E; public int Cq; public double Lat, Lon; }
 
         readonly Dictionary<string, Voce> esatti = new Dictionary<string, Voce>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string, Voce> prefissi = new Dictionary<string, Voce>(StringComparer.OrdinalIgnoreCase);
@@ -67,7 +68,10 @@ namespace YaHisto
                 string lista = testo.Substring(da, fine - da);
                 i = fine + 1;
                 int cq; int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out cq);
-                var e = new CtyEntity { Nome = f[0], Cq = cq, Continente = f[3], Prefisso = f[7] };
+                double la, lo;
+                double.TryParse(f[4], NumberStyles.Float, CultureInfo.InvariantCulture, out la);
+                double.TryParse(f[5], NumberStyles.Float, CultureInfo.InvariantCulture, out lo);
+                var e = new CtyEntity { Nome = f[0], Cq = cq, Continente = f[3], Prefisso = f[7], Lat = la, Lon = -lo };
                 Entita.Add(e);
                 foreach (string grezzo in lista.Split(','))
                 {
@@ -75,17 +79,17 @@ namespace YaHisto
                     if (s.Length == 0) continue;
                     bool esatto = s.StartsWith("=");
                     if (esatto) s = s.Substring(1);
-                    int zona = cq;
-                    string pulito = Modificatori(s, ref zona);
+                    int zona = cq; double vla = e.Lat, vlo = e.Lon;
+                    string pulito = Modificatori(s, ref zona, ref vla, ref vlo);
                     if (pulito.Length == 0) continue;
-                    var v = new Voce { E = e, Cq = zona };
+                    var v = new Voce { E = e, Cq = zona, Lat = vla, Lon = vlo };
                     if (esatto) esatti[pulito] = v;
                     else { prefissi[pulito] = v; if (pulito.Length > maxPref) maxPref = pulito.Length; }
                 }
             }
         }
 
-        static string Modificatori(string s, ref int zona)
+        static string Modificatori(string s, ref int zona, ref double lat, ref double lon)
         {
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < s.Length; i++)
@@ -96,6 +100,12 @@ namespace YaHisto
                 {
                     int j = s.IndexOf(chiude, i + 1);
                     if (j < 0) break;
+                    if (ch == '<')
+                    {
+                        var ll = s.Substring(i + 1, j - i - 1).Split('/');
+                        double x, y;
+                        if (ll.Length == 2 && double.TryParse(ll[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x) && double.TryParse(ll[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y)) { lat = x; lon = -y; }
+                    }
                     if (ch == '(')
                     {
                         int z; if (int.TryParse(s.Substring(i + 1, j - i - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out z)) zona = z;
@@ -110,13 +120,15 @@ namespace YaHisto
         static readonly HashSet<string> Suffissi = new HashSet<string> { "P", "M", "MM", "AM", "QRP", "A", "B", "R", "T", "LH", "J", "X" };
 
         /// <summary>Cerca paese e zona CQ (dal solo nominativo). Restituisce null se non trovato.</summary>
-        public CtyEntity Cerca(string call, out int zona, out bool precisa)
+        public CtyEntity Cerca(string call, out int zona, out bool precisa) { double a, b; return Cerca(call, out zona, out precisa, out a, out b); }
+
+        public CtyEntity Cerca(string call, out int zona, out bool precisa, out double lat, out double lon)
         {
-            zona = 0; precisa = false;
+            zona = 0; precisa = false; lat = lon = 0;
             if (string.IsNullOrWhiteSpace(call)) return null;
             string c = call.Trim().ToUpperInvariant();
             Voce v;
-            if (esatti.TryGetValue(c, out v)) { zona = v.Cq; precisa = true; return v.E; }
+            if (esatti.TryGetValue(c, out v)) { zona = v.Cq; precisa = true; lat = v.Lat; lon = v.Lon; return v.E; }
             string pref = c;
             if (c.Contains("/"))
             {
@@ -128,15 +140,15 @@ namespace YaHisto
                 {
                     // il pezzo piu' corto e' il prefisso (DL/IC8TEM, IC8TEM/DL); a parita' il primo
                     pref = parti[0].Length <= parti[1].Length ? parti[0] : parti[1];
-                    if (esatti.TryGetValue(parti[0] + "/" + parti[1], out v)) { zona = v.Cq; precisa = true; return v.E; }
+                    if (esatti.TryGetValue(parti[0] + "/" + parti[1], out v)) { zona = v.Cq; precisa = true; lat = v.Lat; lon = v.Lon; return v.E; }
                 }
-                if (esatti.TryGetValue(pref, out v)) { zona = v.Cq; precisa = true; return v.E; }
+                if (esatti.TryGetValue(pref, out v)) { zona = v.Cq; precisa = true; lat = v.Lat; lon = v.Lon; return v.E; }
             }
             for (int n = Math.Min(pref.Length, maxPref); n >= 1; n--)
             {
                 if (prefissi.TryGetValue(pref.Substring(0, n), out v))
                 {
-                    zona = v.Cq;
+                    zona = v.Cq; lat = v.Lat; lon = v.Lon;
                     precisa = v.Cq != v.E.Cq || !MultiZona.Contains(v.E.Prefisso);
                     return v.E;
                 }
@@ -147,17 +159,48 @@ namespace YaHisto
         /// <summary>Paese e zona del QSO. La zona e' stimata dal locatore per i paesi su piu' zone.</summary>
         public void Assegna(Qso q)
         {
-            int z; bool precisa;
-            q.Paese = Cerca(q.Call, out z, out precisa);
+            int z; bool precisa; double plat, plon;
+            q.Paese = Cerca(q.Call, out z, out precisa, out plat, out plon);
             q.ZonaStimata = false;
+            Controlla(q, plat, plon);
             if (q.CqzAdif > 0 && q.CqzAdif <= 40) { q.Zona = q.CqzAdif; return; }
             q.Zona = z;
             if (q.Paese == null || precisa) return;
             q.ZonaStimata = true;
             double lat, lon;
-            if (!Locatore.Coordinate(q.Grid, out lat, out lon)) return;
+            if (!Locatore.Coordinate(q.GridOk, out lat, out lon)) return;
             int s = Stima(q.Paese.Prefisso, lat, lon);
             if (s > 0) q.Zona = s;
+        }
+
+        // Locatore incompatibile con il nominativo (idea di IU5HIU Simona, 14/12/2026: IK2JUG in AK92 dava un ODX di 13.719 km in 2 m).
+        // Distanza massima dal centro del paese (o del prefisso) indicato da cty.dat; i paesi grandi hanno piu' margine.
+        static readonly Dictionary<string, double> Raggio = new Dictionary<string, double>
+        {
+            { "K", 3800 }, { "VE", 5500 }, { "UA9", 6500 }, { "UA", 2600 }, { "VK", 3200 }, { "BY", 3000 }, { "PY", 3000 }, { "LU", 2600 },
+            { "CE", 3200 }, { "CE9", 4000 }, { "XE", 2400 }, { "KL", 3000 }, { "OX", 2000 }, { "JA", 1700 }, { "UN", 1800 }, { "ZS", 1500 }, { "9Q", 1500 },
+            { "7X", 1600 }, { "5A", 1300 }, { "ST", 1400 }, { "TT", 1300 }, { "5U", 1200 }, { "TZ", 1200 }, { "5T", 1200 }, { "D2", 1200 },
+            { "VU", 2000 }, { "YB", 3600 }, { "OA", 1400 }, { "HK", 1300 }, { "YV", 1200 }, { "CP", 1200 }, { "AP", 1200 }, { "EP", 1300 },
+            { "HZ", 1500 }, { "JT", 1300 }, { "SM", 1100 }, { "LA", 1200 }, { "OH", 900 }, { "UR", 900 }, { "EA", 900 }, { "F", 900 },
+        };
+        public const double RaggioNormale = 1000;
+
+        public static void Controlla(Qso q, double plat, double plon)
+        {
+            q.GridScartato = false; q.DistanzaPaese = -1;
+            if (q.Paese == null || q.Grid == "") return;
+            string c = q.Call;
+            if (c.EndsWith("/MM") || c.EndsWith("/AM")) return;   // in mare o in volo: qualunque locatore
+            double lat, lon;
+            if (!Locatore.Coordinate(q.Grid, out lat, out lon)) return;
+            if (plat == 0 && plon == 0) { plat = q.Paese.Lat; plon = q.Paese.Lon; }
+            double d = Locatore.DistanzaKm(lat, lon, plat, plon);
+            q.DistanzaPaese = d;
+            double r;
+            if (!Raggio.TryGetValue(q.Paese.Prefisso, out r)) r = RaggioNormale;
+            // RR73 e' la chiusura dei modi digitali: nel log al posto del locatore capita spesso
+            if (Locatore.Quadrato(q.Grid) == "RR73" && q.Paese.Prefisso != "UA9") { q.GridScartato = true; return; }
+            if (d > r) q.GridScartato = true;
         }
 
         static int Stima(string pref, double lat, double lon)

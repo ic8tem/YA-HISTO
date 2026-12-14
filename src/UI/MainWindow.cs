@@ -29,77 +29,131 @@ namespace YaHisto.UI
             try { return new WindowIcon(AssetLoader.Open(new Uri("avares://YA-HISTO/assets/ya-histo-256.png"))); } catch { return null; }
         }
 
-        public MainWindow(Archivio a)
+        public readonly bool Orizzontale;
+        string kx => Orizzontale ? "xo" : "x";
+        string ky => Orizzontale ? "yo" : "y";
+
+        public MainWindow(Archivio a, bool? orizzontale = null)
         {
             A = a;
+            Orizzontale = orizzontale ?? A.Imp.GetBool("orizzontale");
             Title = "YA-HISTO " + AppPaths.Versione;
             Icon = Icona();
-            Width = 300; SizeToContent = SizeToContent.Height; CanResize = false;
+            Width = Orizzontale ? 1000 : 300; SizeToContent = SizeToContent.Height; CanResize = false;
             Background = Pal.Fondo; FontFamily = Pal.Inter;
             Topmost = A.Imp.GetBool("sempre_davanti");
-            double x = A.Imp.GetD("x", double.NaN), y = A.Imp.GetD("y", double.NaN);
+            double x = A.Imp.GetD(kx, double.NaN), y = A.Imp.GetD(ky, double.NaN);
             if (!double.IsNaN(x) && !double.IsNaN(y)) { WindowStartupLocation = WindowStartupLocation.Manual; Position = new PixelPoint((int)x, (int)y); }
             else WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-            live = new TextBlock { Text = "● live", FontSize = 11, Foreground = Pal.VerdeLuce };
-            var dock = new DockPanel();
-            var testa = Pal.Testata(Lingua.L("Statistiche ADIF", "ADIF statistics"), "by Costantino IC8TEM", live);
-            DockPanel.SetDock(testa, Dock.Top); dock.Children.Add(testa);
-
+            live = new TextBlock { Text = "● live", FontSize = 11, Foreground = Pal.VerdeLuce, VerticalAlignment = VerticalAlignment.Center };
+            // pillola verticale/orizzontale (idea di IU5HIU Simona, 14/12/2026)
+            var giro = new Button { Content = Orizzontale ? "⇅" : "⇆", FontSize = 12, Padding = new Thickness(9, 1), BorderThickness = new Thickness(1), BorderBrush = Pal.NotteBordo, VerticalAlignment = VerticalAlignment.Center };
+            giro.Classes.Add("tab");
+            ToolTip.SetTip(giro, Orizzontale ? Lingua.L("Finestrina verticale", "Vertical window") : Lingua.L("Finestrina orizzontale", "Horizontal strip"));
+            giro.Click += (s, e) => { A.Imp.Set("orizzontale", !Orizzontale); Ricrea(); };
             stato = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-            var barra = new Border { Background = Pal.Notte, Padding = new Thickness(12, 4), Child = stato };
-            DockPanel.SetDock(barra, Dock.Bottom); dock.Children.Add(barra);
 
-            var corpo = new StackPanel { Margin = new Thickness(10), Spacing = 8 };
             // QSO di oggi e andamento
-            oggiN = new TextBlock { Text = "0", FontSize = 40, FontWeight = FontWeight.SemiBold, Foreground = Pal.BluScuro };
+            oggiN = new TextBlock { Text = "0", FontSize = Orizzontale ? 34 : 40, FontWeight = FontWeight.SemiBold, Foreground = Pal.BluScuro };
             oggiNota = new TextBlock { Text = "", FontSize = 11, Foreground = Pal.Grigio };
-            var so = new StackPanel();
+            var so = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             oggiEt = new TextBlock { FontSize = 11, Foreground = Pal.Grigio };
             RicostruisciEtichette();
             so.Children.Add(oggiEt);
             so.Children.Add(oggiN); so.Children.Add(oggiNota);
             andamento = new Andamento { VerticalAlignment = VerticalAlignment.Center };
+            if (Orizzontale) { andamento.Width = 80; andamento.Height = 44; andamento.Margin = new Thickness(8, 0, 0, 0); }
             ToolTip.SetTip(andamento, Lingua.L("QSO per ora nelle ultime 12 ore", "QSOs per hour in the last 12 hours"));
             var go = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             go.Children.Add(so); Grid.SetColumn(andamento, 1); go.Children.Add(andamento);
-            corpo.Children.Add(Pal.Scheda(go));
+            var schedaOggi = Pal.Scheda(go);
 
-            rate = new Misura("Rate 60 min"); media = new Misura(Lingua.L("Media ore operate", "Avg on-air hours")); mese = new Misura(Lingua.L("Mese", "Month")); anno = new Misura(Lingua.L("Anno", "Year"));
+            rate = new Misura("Rate 60 min"); media = new Misura(Orizzontale ? Lingua.L("Media ore op.", "Avg on-air") : Lingua.L("Media ore operate", "Avg on-air hours")); mese = new Misura(Lingua.L("Mese", "Month")); anno = new Misura(Lingua.L("Anno", "Year"));
             ToolTip.SetTip(rate, Lingua.L("QSO negli ultimi 60 minuti", "QSOs in the last 60 minutes"));
             ToolTip.SetTip(media, Lingua.L("QSO di oggi diviso il tempo in aria (le pause oltre 20 minuti non contano)", "Today's QSOs divided by on-air time (breaks over 20 minutes don't count)"));
-            corpo.Children.Add(Pal.Colonne(2, 8, rate, media, mese, anno));
 
             // ultimo QSO
             ultBanda = new TextBlock { Text = "—", FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Pal.Bianco };
             ultBandaBordo = new Border { Background = Pal.Blu, CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2), Child = ultBanda, VerticalAlignment = VerticalAlignment.Center };
-            ultCall = new TextBlock { Text = "", FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = Pal.Testo, Margin = new Thickness(8, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            ultCall = new TextBlock { Text = "", FontSize = Orizzontale ? 14 : 12, FontWeight = FontWeight.SemiBold, Foreground = Pal.Testo, Margin = new Thickness(8, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
             ultInfo = new TextBlock { Text = "", FontSize = 11, Foreground = Pal.Grigio, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            ultOra = new TextBlock { Text = "", FontSize = 11, Foreground = Pal.Grigio, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-            var gu = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
-            gu.Children.Add(ultBandaBordo);
-            Grid.SetColumn(ultCall, 1); gu.Children.Add(ultCall);
-            Grid.SetColumn(ultInfo, 2); gu.Children.Add(ultInfo);
-            Grid.SetColumn(ultOra, 3); gu.Children.Add(ultOra);
-            corpo.Children.Add(Pal.Scheda(gu));
+            ultOra = new TextBlock { Text = "", FontSize = 11, Foreground = Pal.Grigio, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Orizzontale ? 0 : 6, 0, 0, 0) };
 
             var bStat = Pal.Pillola(Lingua.L("Statistiche", "Statistics"), true); bStat.HorizontalAlignment = HorizontalAlignment.Stretch; bStat.HorizontalContentAlignment = HorizontalAlignment.Center;
             var bImp = Pal.Pillola(Lingua.L("Impostazioni", "Settings"));
             bStat.Click += (s, e) => ApriStatistiche();
             bImp.Click += (s, e) => new SettingsWindow(A, this).ShowDialog(this);
-            var gb = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,Auto") };
-            gb.Children.Add(bStat); Grid.SetColumn(bImp, 2); gb.Children.Add(bImp);
-            corpo.Children.Add(gb);
 
-            dock.Children.Add(corpo);
-            Content = dock;
+            if (!Orizzontale)
+            {
+                var dock = new DockPanel();
+                var destra = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                destra.Children.Add(live); destra.Children.Add(giro);
+                var testa = Pal.Testata(Lingua.L("Statistiche ADIF", "ADIF statistics"), "by Costantino IC8TEM", destra);
+                DockPanel.SetDock(testa, Dock.Top); dock.Children.Add(testa);
+                var barra = new Border { Background = Pal.Notte, Padding = new Thickness(12, 4), Child = stato };
+                DockPanel.SetDock(barra, Dock.Bottom); dock.Children.Add(barra);
+                var corpo = new StackPanel { Margin = new Thickness(10), Spacing = 8 };
+                corpo.Children.Add(schedaOggi);
+                corpo.Children.Add(Pal.Colonne(2, 8, rate, media, mese, anno));
+                var gu = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
+                gu.Children.Add(ultBandaBordo);
+                Grid.SetColumn(ultCall, 1); gu.Children.Add(ultCall);
+                Grid.SetColumn(ultInfo, 2); gu.Children.Add(ultInfo);
+                Grid.SetColumn(ultOra, 3); gu.Children.Add(ultOra);
+                corpo.Children.Add(Pal.Scheda(gu));
+                var gb = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,Auto") };
+                gb.Children.Add(bStat); Grid.SetColumn(bImp, 2); gb.Children.Add(bImp);
+                corpo.Children.Add(gb);
+                dock.Children.Add(corpo);
+                Content = dock;
+            }
+            else
+            {
+                // striscia: blocco blu notte a sinistra, poi le schede in fila
+                var nome = new StackPanel();
+                nome.Children.Add(new TextBlock { Text = "YA-HISTO", FontSize = 19, FontWeight = FontWeight.Bold, Foreground = Pal.Bianco });
+                nome.Children.Add(new TextBlock { Text = "by Costantino IC8TEM", FontSize = 10, Foreground = Pal.NotteTesto });
+                var sotto = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+                sotto.Children.Add(live); Grid.SetColumn(giro, 1); sotto.Children.Add(giro);
+                var dn = new DockPanel();
+                DockPanel.SetDock(nome, Dock.Top); dn.Children.Add(nome);
+                DockPanel.SetDock(sotto, Dock.Bottom); dn.Children.Add(sotto);
+                dn.Children.Add(new Border());
+                var blocco = new Border { Background = Pal.Notte, Width = 150, Padding = new Thickness(12, 10), Child = dn };
+
+                var su = new StackPanel { Orientation = Orientation.Horizontal };
+                su.Children.Add(new TextBlock { Text = Lingua.L("Ultimo QSO · ", "Last QSO · "), FontSize = 11, Foreground = Pal.Grigio });
+                su.Children.Add(ultOra);
+                var r2 = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
+                r2.Children.Add(ultBandaBordo); r2.Children.Add(ultCall);
+                var su3 = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                su3.Children.Add(su); su3.Children.Add(r2); su3.Children.Add(ultInfo);
+                var schedaUlt = Pal.Scheda(su3);
+
+                var bottoni = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+                bImp.HorizontalAlignment = HorizontalAlignment.Stretch; bImp.HorizontalContentAlignment = HorizontalAlignment.Center;
+                bottoni.Children.Add(bStat); bottoni.Children.Add(bImp);
+
+                var fila = new Grid { ColumnDefinitions = new ColumnDefinitions("215,96,112,104,104,*,110"), Margin = new Thickness(8) };
+                Control[] pezzi = { schedaOggi, rate, media, mese, anno, schedaUlt, bottoni };
+                for (int i = 0; i < pezzi.Length; i++)
+                {
+                    pezzi[i].Margin = new Thickness(0, 0, i < pezzi.Length - 1 ? 8 : 0, 0);
+                    Grid.SetColumn(pezzi[i], i); fila.Children.Add(pezzi[i]);
+                }
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+                g.Children.Add(blocco); Grid.SetColumn(fila, 1); g.Children.Add(fila);
+                Content = g;
+            }
 
             timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             timer.Tick += (s, e) => Ciclo();
             Opened += (s, e) => { Ciclo(); timer.Start(); };
             Closing += (s, e) =>
             {
-                try { A.Imp.Set("x", Position.X); A.Imp.Set("y", Position.Y); } catch { }
+                try { A.Imp.Set(kx, Position.X); A.Imp.Set(ky, Position.Y); } catch { }
                 timer.Stop();
                 stats?.Close();
             };
@@ -164,9 +218,9 @@ namespace YaHisto.UI
                 ultBandaBordo.Background = ColoreBanda(u.Band);
                 ultCall.Text = u.Call;
                 var parti = new List<string>();
-                if (u.Grid != "") parti.Add(Locatore.Quadrato(u.Grid));
+                if (u.Grid != "") parti.Add(Locatore.Quadrato(u.Grid) + (u.GridScartato ? "?" : ""));
                 if (u.Mode != "") parti.Add(u.Mode);
-                double km = Locatore.DistanzaKm(u.MyGrid != "" ? u.MyGrid : A.MioLocatore, u.Grid);
+                double km = Locatore.DistanzaKm(u.MyGrid != "" ? u.MyGrid : A.MioLocatore, u.GridOk);
                 if (km >= 0) parti.Add(Fmt.N((long)Math.Round(km)) + " km");
                 ultInfo.Text = string.Join(" · ", parti);
                 ultOra.Text = u.Utc >= Giornata.Inizio(now) ? Fmt.Ora(u.Utc) : Fmt.DataBreve(u.Utc);
@@ -207,6 +261,9 @@ namespace YaHisto.UI
             }
             if (A.Sorgenti.Count == 0) stato.Children.Add(new TextBlock { Text = Lingua.L("nessun file ADIF: apri Impostazioni", "no ADIF file: open Settings"), FontSize = 11, Foreground = Pal.B("#FCA5A5") });
             live.Text = ok ? "● live" : Lingua.L("● fermo", "● stopped");
+            var righe = new List<string>();
+            foreach (var s in A.Sorgenti) righe.Add((s.Presente ? "● " : "✕ ") + s.Percorso + (s.Errore != "" ? " — " + s.Errore : ""));
+            ToolTip.SetTip(live, righe.Count > 0 ? string.Join("\n", righe) : Lingua.L("nessun file ADIF: apri Impostazioni", "no ADIF file: open Settings"));
             live.Foreground = ok ? Pal.VerdeLuce : Pal.B("#F87171");
         }
     }

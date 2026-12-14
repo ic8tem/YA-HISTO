@@ -82,6 +82,11 @@ namespace YaHisto
         {
             double la1, lo1, la2, lo2;
             if (!Coordinate(a, out la1, out lo1) || !Coordinate(b, out la2, out lo2)) return -1;
+            return DistanzaKm(la1, lo1, la2, lo2);
+        }
+
+        public static double DistanzaKm(double la1, double lo1, double la2, double lo2)
+        {
             double r = Math.PI / 180;
             double d = Math.Sin((la2 - la1) * r / 2), e = Math.Sin((lo2 - lo1) * r / 2);
             double h = d * d + Math.Cos(la1 * r) * Math.Cos(la2 * r) * e * e;

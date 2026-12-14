@@ -285,6 +285,24 @@ namespace YaHisto.UI
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(enter it in Settings)") + ".");
             s.Children.Add(Pal.T(nota, 11, null, Pal.Grigio));
+            // locatori scartati perche' incompatibili con il nominativo (idea di IU5HIU Simona)
+            var sc = Statistiche.Scartati(A.Tutti, y);
+            if (sc.Count > 0)
+            {
+                var elenco = Pal.Tabella(new[] { Lingua.L("Data", "Date"), Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band"), Lingua.L("Locatore nel log", "Locator in log"), Lingua.L("Paese", "Country"), Lingua.L("Distanza dal paese", "Distance from country") },
+                    sc.Take(500).Select(q => new[] { Fmt.Data(q.Utc), q.Call, Bande.Vista(q.Band), q.Grid, q.Paese != null ? q.Paese.Nome : "", q.DistanzaPaese >= 0 ? Fmt.N((long)Math.Round(q.DistanzaPaese / 100.0) * 100) + " km" : "" }).ToList(), 2);
+                elenco.IsVisible = false;
+                var mostra = new Button { Content = Lingua.L("mostra", "show"), FontSize = 12, Padding = new Thickness(4, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Pal.BluScuro, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
+                mostra.Click += (o, e) => { elenco.IsVisible = !elenco.IsVisible; mostra.Content = elenco.IsVisible ? Lingua.L("nascondi", "hide") : Lingua.L("mostra", "show"); };
+                var riga = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+                riga.Children.Add(Pal.T("▲ " + sc.Count + Lingua.L(sc.Count == 1 ? " locatore scartato perché incompatibile con il nominativo (non conta per quadrati e ODX)" : " locatori scartati perché incompatibili con il nominativo (non contano per quadrati e ODX)",
+                    sc.Count == 1 ? " locator discarded as incompatible with the callsign (not used for squares and ODX)" : " locators discarded as incompatible with the callsign (not used for squares and ODX)"), 12, null, Pal.Arancio));
+                riga.Children.Add(mostra);
+                s.Children.Add(riga);
+                s.Children.Add(elenco);
+            }
+            else if (A.Cty == null)
+                s.Children.Add(Pal.T(Lingua.L("Senza cty.dat i locatori non si controllano.", "Without cty.dat locators are not checked."), 11, null, Pal.Grigio));
             return s;
         }
 

@@ -1,6 +1,10 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
-**Novità della 0.2.0** / *What's new*:
+**Novità della 0.3.0** / *What's new*:
+- **Locatori sbagliati scartati**: se il locatore nel log è incompatibile con il nominativo (troppo lontano dal paese indicato da cty.dat, oppure RR73 finito nel log al posto del locatore), il QSO conta lo stesso ma il locatore non entra in quadrati, ODX e stima delle zone. Nella scheda Bande c'è l'elenco dei QSO da correggere. Idea di IU5HIU Simona (IK2JUG in AK92 dava un ODX di 13.719 km in 2 m). *Locators incompatible with the callsign are discarded.*
+- **Finestrina orizzontale**: con la pillola ⇆ in testata (o nelle Impostazioni) la finestrina diventa una striscia bassa da mettere sopra o sotto lo schermo; ⇅ la riporta verticale. Idea di IU5HIU Simona. *Horizontal strip layout.*
+
+**Dalla 0.2.0**:
 - **Giornata di lavoro**: la giornata comincia all'ora scelta in ora locale (predefinita 07:00), così chi opera dalle 7 fino alle 2 di notte ha tutti i QSO nella stessa giornata. Valgono per la giornata di lavoro i QSO di oggi, il picco, il tempo in aria e il giorno record; mesi e anni restano solari. Idea di IC8TEM. *Work day starting at a chosen local hour.*
 - **Italiano e inglese**: lingua automatica dal sistema, oppure scelta nelle Impostazioni o con `--lingua it|en`. Idea di IU5HIU Simona. *Italian and English.*
 - **Riga di comando per script** (idea di IU5HIU Simona): `--say-qso-wrk-day`, `--say-qso-hour`, `--say-qso-month`, `--say-qso-year`, `--say-qso-total`, `--say-all`, `--json`, con `--adif <file>` e `--day-start <ora>`; stampano i numeri e chiudono senza aprire la finestra. `--help` per l'elenco. *Command line output for scripts.*

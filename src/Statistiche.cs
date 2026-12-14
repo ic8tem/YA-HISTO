@@ -185,7 +185,7 @@ namespace YaHisto
             var primoQuadrato = new Dictionary<string, DateTime>();   // banda|quadrato -> primo QSO di sempre
             foreach (var q in tutti)   // in ordine di tempo
             {
-                string sq = Locatore.Quadrato(q.Grid);
+                string sq = Locatore.Quadrato(q.GridOk);
                 if (sq != "" && !primoQuadrato.ContainsKey(q.Band + "|" + sq)) primoQuadrato[q.Band + "|" + sq] = q.Utc;
                 if (anno > 0 && q.Utc.Year != anno) continue;
                 RigaBanda r;
@@ -197,7 +197,7 @@ namespace YaHisto
                 r.Qso++;
                 if (sq != "") { quadrati[q.Band].Add(sq); campi[q.Band].Add(Locatore.Campo(sq)); }
                 string da = q.MyGrid != "" ? q.MyGrid : mio;
-                double km = Locatore.DistanzaKm(da, q.Grid);
+                double km = Locatore.DistanzaKm(da, q.GridOk);
                 if (km > r.OdxKm) { r.OdxKm = km; r.OdxCall = q.Call; }
             }
             int annoNuovi = anno > 0 ? anno : DateTime.UtcNow.Year;
@@ -216,6 +216,11 @@ namespace YaHisto
                 if (uq != "") r.UltimoNuovo = uq + " · " + Fmt.DataBreve(ultimo) + (ultimo.Year != DateTime.UtcNow.Year ? " " + ultimo.Year : "");
             }
             return righe.Values.OrderBy(x => YaHisto.Bande.Ordine(x.Banda)).ThenBy(x => x.Banda).ToList();
+        }
+
+        public static List<Qso> Scartati(List<Qso> tutti, int anno)
+        {
+            return tutti.Where(q => q.GridScartato && (anno == 0 || q.Utc.Year == anno)).OrderByDescending(q => q.Utc).ToList();
         }
 
         // ------------------------------------------------------------------ DX Marathon

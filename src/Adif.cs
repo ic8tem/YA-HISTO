@@ -23,6 +23,9 @@ namespace YaHisto
         public CtyEntity Paese;
         public int Zona;
         public bool ZonaStimata;
+        public bool GridScartato;      // locatore incompatibile con il nominativo: non conta per quadrati, ODX e zone
+        public double DistanzaPaese = -1;
+        public string GridOk => GridScartato ? "" : Grid;
 
         public string Chiave => Call + "|" + Utc.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture) + "|" + Band;
     }

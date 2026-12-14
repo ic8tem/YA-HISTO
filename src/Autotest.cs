@@ -128,6 +128,25 @@ namespace YaHisto
                     Ok(qk.Paese != null && qk.Paese.Prefisso == "K" && qk.Zona == 5, "K1JT FN20 -> zona 5 (" + qk.Zona + (qk.ZonaStimata ? " stimata" : "") + ")");
                     var qw = new Qso { Call = "W6ABC", Grid = "CM97" }; a.Cty.Assegna(qw);
                     Ok(qw.Zona == 3, "W6ABC CM97 -> zona 3 (" + qw.Zona + ")");
+                    // locatori incompatibili con il nominativo
+                    Func<string, string, bool> Scarta = (call, grid) => { var q = new Qso { Call = call, Grid = grid }; a.Cty.Assegna(q); return q.GridScartato; };
+                    Ok(Scarta("IK2JUG", "AK92"), "IK2JUG in AK92 scartato");
+                    Ok(Scarta("9A2AB", "RR73"), "RR73 scartato");
+                    Ok(Scarta("SV1ABC", "FN42"), "SV1ABC in FN42 scartato");
+                    Ok(!Scarta("IK2JUG", "JN45"), "IK2JUG in JN45 tenuto");
+                    Ok(!Scarta("IC8TEM", "JN70"), "IC8TEM in JN70 tenuto");
+                    Ok(!Scarta("IT9ABC", "JM78"), "IT9ABC in JM78 tenuto");
+                    Ok(!Scarta("IC8TEM/IT9", "JM67"), "IC8TEM/IT9 in JM67 tenuto");
+                    Ok(!Scarta("K1JT", "FN20") && !Scarta("W6ABC", "CM97") && !Scarta("W7ABC", "CN87"), "Stati Uniti: FN20, CM97, CN87 tenuti");
+                    Ok(!Scarta("VK2ABC", "QF56") && !Scarta("VK6ABC", "OF78"), "Australia: QF56, OF78 tenuti");
+                    Ok(!Scarta("JA1ABC", "PM95") && !Scarta("EA8ABC", "IL18") && !Scarta("OH1ABC", "KP20") && !Scarta("LA1ABC", "JP99"), "JA, EA8, OH, LA tenuti");
+                    Ok(!Scarta("VE7ABC", "CN89") && !Scarta("VE1ABC", "FN74"), "Canada: CN89, FN74 tenuti");
+                    Ok(!Scarta("RA9ABC", "MO05") && !Scarta("UA0ABC", "PO02"), "Russia asiatica: MO05, PO02 tenuti");
+                    Ok(!Scarta("IC8TEM/MM", "AK92"), "/MM non controllato");
+                    var sc = Statistiche.Scartati(a.Tutti, 0);
+                    Ok(sc.Count == 3, "nel log di prova 3 locatori scartati: " + string.Join(", ", sc.Select(q => q.Call + " " + q.Grid)));
+                    var b2 = Statistiche.Bande(a.Tutti, 0, "JN70CN").First(r => r.Banda == "2m");
+                    Ok(b2.OdxKm < 3000, "ODX in 2 m senza il locatore sbagliato: " + Math.Round(b2.OdxKm) + " km " + b2.OdxCall);
                     var m = Statistiche.CalcolaMarathon(a.Tutti, 2026, Prova.Adesso);
                     Info("DX Marathon 2026: paesi " + m.Paesi.Count + ", zone " + m.Zone.Count + " (stimate " + m.ZoneStimate + "), punteggio " + m.Punteggio + ", sconosciuti " + m.Sconosciuti);
                     Ok(m.Paesi.Count > 20 && m.Zone.Count > 5, "DX Marathon calcolato");
@@ -219,6 +238,11 @@ namespace YaHisto
                     await Task.Delay(900);
                     Foto(imw, Path.Combine(dir, "06-impostazioni" + (Lingua.It ? "" : "-en") + ".png"));
                     imw.Close();
+                    var oz = new MainWindow(a, true) { WindowStartupLocation = WindowStartupLocation.Manual, Position = new PixelPoint(20, 600) };
+                    oz.Show();
+                    await Task.Delay(1200);
+                    Foto(oz, Path.Combine(dir, "07-orizzontale" + (Lingua.It ? "" : "-en") + ".png"));
+                    oz.Close();
                 }
                 catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "errore.txt"), ex.ToString()); Esito = 1; }
                 d.Shutdown(Esito);
