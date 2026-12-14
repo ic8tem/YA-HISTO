@@ -39,7 +39,7 @@ jobs:
           dotnet build /tmp/w7/YA-HISTO.csproj -c Release -p:Windows7=true
       - name: cty.dat di AD1C (per le prove di paesi e zone)
         continue-on-error: true
-        run: mkdir -p /tmp/at/data /tmp/sch/data && curl -fsSL -o /tmp/at/data/cty.dat https://www.country-files.com/cty/cty.dat && cp /tmp/at/data/cty.dat /tmp/sch/data/
+        run: mkdir -p /tmp/at/data /tmp/sch/data && curl -fsSL -o /tmp/at/data/cty.dat https://www.country-files.com/cty/cty.dat && mkdir -p /tmp/sch-en/data && cp /tmp/at/data/cty.dat /tmp/sch/data/ && cp /tmp/at/data/cty.dat /tmp/sch-en/data/
       - name: Autotest
         run: |
           DLL=$(ls bin/Release/net8.0*/YA-HISTO.dll | head -1)

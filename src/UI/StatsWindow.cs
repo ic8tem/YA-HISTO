@@ -188,7 +188,7 @@ namespace YaHisto.UI
                 if (pr.prec > 0) cProg.Imposta(Fmt.Perc((pr.anno - pr.prec) * 100.0 / pr.prec), Lingua.L("sul " + (y - 1) + " alla stessa data", "vs " + (y - 1) + " at the same date"), pr.anno >= pr.prec ? Pal.Verde : Pal.Rosso);
                 else cProg.Imposta(Fmt.N(pr.anno), Lingua.L("nessun QSO nel ", "no QSOs in ") + (y - 1));
                 s.Children.Add(Pal.Colonne(4, 8,
-                    new Misura(Lingua.L("Mese migliore ", "Best month ") + y).Imposta(v[best] > 0 ? Fmt.Maiusc(Fmt.Mesi[best]) : "—", Fmt.N(v[best]) + " QSO"),
+                    new Misura(Lingua.L("Mese migliore ", "Best month ") + y).Imposta(v[best] > 0 ? Fmt.Maiusc(Fmt.Mesi[best]) : "—", Fmt.N(v[best]) + Lingua.L(" QSO", " QSOs")),
                     cMedia,
                     new Misura(Lingua.L("Giorno record ", "Record day ") + y).Imposta(Fmt.N(rec.n), rec.n > 0 ? Fmt.Data(rec.giorno) : ""),
                     cProg));
@@ -202,7 +202,7 @@ namespace YaHisto.UI
                 int ba = Statistiche.IndiceMassimo(tot);
                 var rec = Statistiche.GiornoRecord(l);
                 s.Children.Add(Pal.Colonne(4, 8,
-                    new Misura(Lingua.L("Anno migliore", "Best year")).Imposta(anni[ba].ToString(), Fmt.N(tot[ba]) + " QSO"),
+                    new Misura(Lingua.L("Anno migliore", "Best year")).Imposta(anni[ba].ToString(), Fmt.N(tot[ba]) + Lingua.L(" QSO", " QSOs")),
                     cMedia,
                     new Misura(Lingua.L("Giorno record", "Record day")).Imposta(Fmt.N(rec.n), rec.n > 0 ? Fmt.Data(rec.giorno) : ""),
                     new Misura(Lingua.L("Totale", "Total")).Imposta(Fmt.N(l.Count), anni.Count + (anni.Count == 1 ? Lingua.L(" anno", " year") : Lingua.L(" anni", " years")))));
@@ -218,7 +218,7 @@ namespace YaHisto.UI
                 righe.Add(new[] { a.ToString(), Fmt.N(t), Fmt.Maiusc(Fmt.Mesi[b]), Fmt.N(v[b]), Fmt.N((long)Math.Round(t / (a == now.Year ? (double)now.Month : 12.0))), Fmt.N(cum) });
             }
             righe.Reverse();
-            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Anno", "Year"), "QSO", Lingua.L("Mese migliore", "Best month"), Lingua.L("QSO nel mese", "QSOs in month"), Lingua.L("Media al mese", "Monthly average"), Lingua.L("Progressivo", "Cumulative") }, righe, 1));
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Anno", "Year"), Lingua.L("QSO", "QSOs"), Lingua.L("Mese migliore", "Best month"), Lingua.L("QSO nel mese", "QSOs in month"), Lingua.L("Media al mese", "Monthly average"), Lingua.L("Progressivo", "Cumulative") }, righe, 1));
             return s;
         }
 
@@ -279,7 +279,7 @@ namespace YaHisto.UI
                 r.OdxKm >= 0 ? Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "—", r.OdxCall
             }).ToList();
             tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), "QSO", Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1));
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1));
             string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +

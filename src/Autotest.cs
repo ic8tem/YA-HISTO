@@ -202,7 +202,7 @@ namespace YaHisto
                 try
                 {
                     await Task.Delay(1200);
-                    Foto(w, Path.Combine(dir, "01-principale.png"));
+                    Foto(w, Path.Combine(dir, "01-principale" + (Lingua.It ? "" : "-en") + ".png"));
                     w.ApriStatistiche();
                     var st = w.FinestraStatistiche;
                     st.Height = 1250; st.Width = 920;
@@ -217,7 +217,7 @@ namespace YaHisto
                     var imw = new SettingsWindow(a, w);
                     imw.Show(w);
                     await Task.Delay(900);
-                    Foto(imw, Path.Combine(dir, "06-impostazioni.png"));
+                    Foto(imw, Path.Combine(dir, "06-impostazioni" + (Lingua.It ? "" : "-en") + ".png"));
                     imw.Close();
                 }
                 catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "errore.txt"), ex.ToString()); Esito = 1; }
