@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- pacchetti per Windows 7 SP1, 8 e 8.1 con .NET 6, come YA-NEC -->
+    <TargetFramework Condition="'$(Windows7)' == 'true'">net6.0</TargetFramework>
+    <DefineConstants Condition="'$(Windows7)' == 'true'">$(DefineConstants);WINDOWS7</DefineConstants>
+    <CheckEolTargetFramework Condition="'$(Windows7)' == 'true'">false</CheckEolTargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>YaHisto</RootNamespace>
+    <AssemblyName>YA-HISTO</AssemblyName>
+    <Version Condition="'$(Version)' == ''">$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/VERSION').Trim())</Version>
+    <Product>YA-HISTO</Product>
+    <Authors>Costantino Cerrotta IC8TEM</Authors>
+    <Description>YA-HISTO - contatore QSO e statistiche dai file ADIF (WSJT-X) per Windows, Linux e Mac</Description>
+    <Copyright>Copyright (C) 2026 Costantino Cerrotta IC8TEM - GPL-3.0-or-later</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>it;en</SatelliteResourceLanguages>
+    <PublishSingleFile Condition="'$(RuntimeIdentifier)' != ''">true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+    <ApplicationIcon>assets/ya-histo.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);CS0618;CS0168;CS0219;CS0414;CS0649;CS0169;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="assets/ya-histo-256.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="LEGGIMI.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="COPYING" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="LICENSE" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <Target Name="SpostaLibrerieNative" AfterTargets="Publish">
+    <ItemGroup>
+      <_NativeYa Include="$(PublishDir)libSkiaSharp*;$(PublishDir)libHarfBuzzSharp*;$(PublishDir)av_libglesv2*;$(PublishDir)libAvaloniaNative*" />
+    </ItemGroup>
+    <MakeDir Directories="$(PublishDir)lib" />
+    <Move SourceFiles="@(_NativeYa)" DestinationFolder="$(PublishDir)lib" OverwriteReadOnlyFiles="true" />
+  </Target>
+</Project>

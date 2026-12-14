@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=YA-HISTO
+GenericName=ADIF QSO statistics
+GenericName[it]=Statistiche QSO ADIF
+Comment=QSO counter and ADIF statistics (IC8TEM)
+Comment[it]=Contatore QSO e statistiche ADIF (IC8TEM)
+Exec=/opt/YA-HISTO/YA-HISTO
+Icon=ya-histo
+Terminal=false
+Categories=HamRadio;Utility;
+Keywords=ADIF;WSJT-X;QSO;statistics;ham;radio;

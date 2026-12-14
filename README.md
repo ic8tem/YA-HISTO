@@ -1,2 +1,19 @@
 # YA-HISTO
-YA-HISTO
+
+**Contatore QSO e statistiche dai file ADIF (WSJT-X)** per Windows, Linux e Mac, a cura di Costantino IC8TEM.
+
+- Finestrina sempre aggiornata: legge solo i QSO aggiunti in coda a `wsjtx_log.adi`; QSO di oggi, QSO/ora, mese, anno, ultimo QSO.
+- Statistiche: mesi e anni (istogramma, mese migliore dell'anno e in media, giorno record, progressivo), mappa di calore,
+  bande e quadrati, DX Marathon (paesi + zone CQ dell'anno).
+- Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
+
+Scarica l'ultima versione da [Releases](https://github.com/ic8tem/YA-HISTO/releases): ogni pacchetto ha il suo `.sha256`
+e l'elenco completo è in `SHA256SUMS.txt`.
+
+*QSO counter and ADIF statistics (WSJT-X log): QSO/hour, months and years, bands and grid squares, CQ DX Marathon.*
+
+## Riconoscimenti
+- cty.dat di Jim Reisert AD1C ([country-files.com](https://www.country-files.com))
+- [Avalonia UI](https://avaloniaui.net) (MIT), carattere Inter (SIL OFL)
+
+Licenza: GPL-3.0-or-later.

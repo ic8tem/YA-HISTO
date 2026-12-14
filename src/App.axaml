@@ -1,0 +1,66 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="YaHisto.App"
+             Name="YA-HISTO"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme />
+    <!-- pillole come YA-NEC: bianche con il bordo azzurro; "on" = blu pieno -->
+    <Style Selector="Button.pill">
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="12,4"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="#1D5FB0"/>
+      <Setter Property="BorderBrush" Value="#B9C9DE"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#EEF5FF"/>
+      <Setter Property="BorderBrush" Value="#1D6FE0"/>
+      <Setter Property="Foreground" Value="#1D5FB0"/>
+    </Style>
+    <Style Selector="Button.pill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#DCE8FB"/>
+      <Setter Property="Foreground" Value="#1D5FB0"/>
+    </Style>
+    <Style Selector="Button.pill.on">
+      <Setter Property="Background" Value="#1D6FE0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#1D6FE0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.pill.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1D6FE0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Opacity" Value="0.86"/>
+    </Style>
+    <Style Selector="Button.pill.on:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1D6FE0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Opacity" Value="0.72"/>
+    </Style>
+    <!-- linguette sulla barra blu notte -->
+    <Style Selector="Button.tab">
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="14,4"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#E6EDF5"/>
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#24384F"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.tab.on">
+      <Setter Property="Background" Value="#1D6FE0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.tab.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1D6FE0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,24 @@
+YA-HISTO - contatore QSO e statistiche dai file ADIF
+Costantino Cerrotta IC8TEM - https://github.com/ic8tem/YA-HISTO
+Licenza GPL-3.0-or-later (vedi LICENSE e COPYING).
+
+COSA FA
+- Tiene sotto controllo il log di WSJT-X (wsjtx_log.adi) e gli altri file ADIF scelti: ogni 2 secondi legge solo
+  i QSO aggiunti in coda. Al primo avvio cerca da solo i log di WSJT-X e JTDX (anche delle altre copie).
+- Finestrina: QSO di oggi (UTC) con l'andamento delle ultime 12 ore, rate degli ultimi 60 minuti, media sulle ore
+  operate, mese, anno, ultimo QSO.
+- Statistiche: mesi e anni, mappa di calore, bande e quadrati, DX Marathon (paesi + zone CQ dell'anno).
+
+DATI
+Impostazioni e cty.dat stanno nella cartella "data" accanto al programma (su Mac accanto a YA-HISTO.app).
+cty.dat (paesi e zone, di AD1C - www.country-files.com) si prende da data, da WSJT-X o si scarica.
+
+RIGA DI COMANDO
+  --version               versione
+  --autotest <cartella>   prova del motore senza finestra
+  --schermate <cartella>  immagini delle finestre con dati di prova
+
+RICONOSCIMENTI
+- cty.dat: Jim Reisert AD1C, www.country-files.com
+- Avalonia UI (MIT), carattere Inter (SIL Open Font License)
+- stile ripreso da YA-NEC

@@ -1,0 +1,205 @@
+// YA-HISTO - prove senza finestra (--autotest) e immagini delle finestre (--schermate).
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media.Imaging;
+using YaHisto.UI;
+
+namespace YaHisto
+{
+    public static class Autotest
+    {
+        static StringBuilder log = new StringBuilder();
+        static int errori;
+
+        static void Ok(bool cond, string cosa)
+        {
+            string r = (cond ? "OK     " : "ERRORE ") + cosa;
+            if (!cond) errori++;
+            log.AppendLine(r); Console.WriteLine(r);
+        }
+
+        static void Info(string s) { log.AppendLine("       " + s); Console.WriteLine("       " + s); }
+
+        public static int Esegui(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            AppPaths.DataDir = Path.Combine(dir, "data");
+            Directory.CreateDirectory(AppPaths.DataDir);
+            Console.WriteLine("YA-HISTO " + AppPaths.Versione + " - autotest");
+            try
+            {
+                var l = Prova.Genera();
+                Info("log di prova: " + l.Count + " QSO");
+                string adi = Path.Combine(AppPaths.DataDir, "prova.adi");
+                int primi = l.Count - 20;
+                Prova.Scrivi(adi, l, primi);
+                var a = new Archivio(Impostazioni.Carica()) { Adesso = () => Prova.Adesso };
+                a.ImpostaFile(new[] { adi });
+                a.CaricaCty();
+                Info("cty: " + a.StatoCty + (a.Cty != null ? " (" + a.Cty.Entita.Count + " entità)" : ""));
+                var t0 = DateTime.UtcNow;
+                a.Aggiorna();
+                Info("lettura completa in " + (DateTime.UtcNow - t0).TotalMilliseconds.ToString("0") + " ms");
+                Ok(a.Tutti.Count == primi, "lettura completa: " + a.Tutti.Count + " QSO (attesi " + primi + ")");
+                Ok(!a.Aggiorna(), "secondo controllo senza cambiamenti");
+
+                // record a meta' (WSJT-X sta scrivendo): non si conta finche' non arriva <eor>
+                string rec = Prova.Record(l[primi]);
+                int meta = rec.Length / 2;
+                File.AppendAllText(adi, rec.Substring(0, meta));
+                a.Aggiorna();
+                Ok(a.Tutti.Count == primi, "record incompleto ignorato");
+                File.AppendAllText(adi, rec.Substring(meta));
+                a.Aggiorna();
+                Ok(a.Tutti.Count == primi + 1, "record completato letto: " + a.Tutti.Count);
+                var sb = new StringBuilder();
+                for (int i = primi + 1; i < l.Count; i++) sb.Append(Prova.Record(l[i]));
+                File.AppendAllText(adi, sb.ToString());
+                a.Aggiorna();
+                Ok(a.Tutti.Count == l.Count, "incremento di " + (l.Count - primi - 1) + " QSO: " + a.Tutti.Count);
+                Ok(a.Ultimo != null && a.Ultimo.Call == "OK1KT", "ultimo QSO OK1KT: " + a.Ultimo?.Call);
+                File.AppendAllText(adi, Prova.Record(l[l.Count - 1]));
+                a.Aggiorna();
+                Ok(a.Tutti.Count == l.Count, "doppione ignorato");
+
+                // stesso log in un secondo file: nessun doppione
+                string adi2 = Path.Combine(AppPaths.DataDir, "copia.adi");
+                File.Copy(adi, adi2, true);
+                var a2 = new Archivio(Impostazioni.Carica()) { Adesso = () => Prova.Adesso };
+                a2.ImpostaFile(new[] { adi, adi2 }); a2.Aggiorna();
+                Ok(a2.Tutti.Count == l.Count, "due file uguali contano una volta: " + a2.Tutti.Count);
+
+                // file riscritto piu' corto: si rilegge da capo
+                Prova.Scrivi(adi, l, 1000);
+                a.Aggiorna();
+                Ok(a.Tutti.Count == 1000, "file riscritto: rilettura da capo, " + a.Tutti.Count + " QSO");
+                Prova.Scrivi(adi, l, l.Count);
+                a.Aggiorna();
+                Ok(a.Tutti.Count == l.Count, "file completo di nuovo: " + a.Tutti.Count);
+
+                // statistiche
+                var o = Statistiche.CalcolaOggi(a.Tutti, Prova.Adesso);
+                Info("oggi " + o.Qso + ", ultima ora " + o.UltimaOra + ", picco " + o.Picco60 + ", in aria " + o.MinutiInAria.ToString("0") + " min, media " + Fmt.D1(o.Media) +
+                     ", mese " + o.Mese + " (" + o.NomeMesePrec + " stessi giorni " + o.MesePrecStessiGiorni + "), anno " + o.Anno + ", totale " + o.Totale);
+                Ok(o.Qso == 47, "QSO di oggi = 47");
+                Ok(o.Totale == l.Count, "totale = numero di QSO");
+                Ok(o.UltimaOra > 0 && o.Picco60 >= o.UltimaOra, "rate e picco");
+                Ok(o.Ore12.Sum() > 0 && o.Ore12[11] > 0, "andamento delle ultime 12 ore");
+                var pm = Statistiche.PerMese(a.Tutti);
+                Ok(pm.Values.Sum(v => v.Sum()) == l.Count, "somma dei mesi = totale");
+                var rec2 = Statistiche.GiornoRecord(a.Tutti.Where(q => q.Utc.Year == 2026));
+                Ok(rec2.n == 412 && rec2.giorno == new DateTime(2026, 8, 13), "giorno record 13/8/2026 con 412 QSO: " + rec2.giorno.ToString("d/M/yyyy") + " " + rec2.n);
+                var medie = Statistiche.MediaMesi(pm, Prova.Adesso);
+                Info("mese migliore in media: " + Fmt.Mesi[Statistiche.IndiceMassimo(medie)] + " " + medie.Max().ToString("0"));
+                var pr = Statistiche.Progressivo(a.Tutti, 2026, Prova.Adesso);
+                Info("progressivo 2026: " + pr.anno + " contro " + pr.prec + " nel 2025");
+                var bande = Statistiche.Bande(a.Tutti, 0, "JN70CN");
+                foreach (var r in bande) Info("banda " + Bande.Vista(r.Banda) + ": " + r.Qso + " QSO, " + r.Quadrati + " quadrati, " + r.Campi + " campi, nuovi " + r.NuoviAnno + ", ODX " + Math.Round(r.OdxKm) + " km " + r.OdxCall);
+                Ok(bande.Sum(r => r.Qso) == l.Count, "somma delle bande = totale");
+                Ok(bande.Count > 0 && bande[0].Banda == "6m" && bande.Any(r => r.Banda == "2m"), "ordine delle bande (6 m prima di 2 m)");
+                Ok(Math.Abs(Locatore.DistanzaKm("JN70CN", "JO70") - 1060) < 60, "distanza JN70CN-JO70 ~ 1060 km: " + Math.Round(Locatore.DistanzaKm("JN70CN", "JO70")));
+                Ok(Bande.DaFrequenza(144.174) == "2m" && Bande.DaFrequenza(50.313) == "6m" && Bande.DaFrequenza(432.2) == "70cm", "banda dalla frequenza");
+
+                // ADIF con campi in maiuscolo, intestazione con campi, tipo nel tag
+                var rr = Adif.Record("<ADIF_VER:5>3.1.4 <PROGRAMID:6>WSJT-X <EOH>\n<CALL:5>IK7FPV <BAND:2>2M <QSO_DATE:8:D>20261201 <TIME_ON:4>2015 <GRIDSQUARE:6>jn81ab <EOR>");
+                var q1 = rr.Count == 1 ? Adif.DaRecord(rr[0], "x") : null;
+                Ok(q1 != null && q1.Call == "IK7FP" && q1.Band == "2m" && q1.Grid == "JN81AB" && q1.Utc == new DateTime(2026, 12, 1, 20, 15, 0), "ADIF in maiuscolo con tipo nel tag (lunghezza 5 di IK7FPV -> IK7FP)");
+
+                if (a.Cty != null)
+                {
+                    Prova1(a.Cty, "IC8TEM", "I", 15);
+                    Prova1(a.Cty, "IT9ABC", "*IT9", 15);
+                    Prova1(a.Cty, "DL/IC8TEM", "DL", 14);
+                    Prova1(a.Cty, "IC8TEM/P", "I", 15);
+                    Prova1(a.Cty, "JA1ABC", "JA", 25);
+                    Prova1(a.Cty, "OK1KT", "OK", 15);
+                    Prova1(a.Cty, "9A1A", "9A", 15);
+                    var qk = new Qso { Call = "K1JT", Grid = "FN20" }; a.Cty.Assegna(qk);
+                    Ok(qk.Paese != null && qk.Paese.Prefisso == "K" && qk.Zona == 5, "K1JT FN20 -> zona 5 (" + qk.Zona + (qk.ZonaStimata ? " stimata" : "") + ")");
+                    var qw = new Qso { Call = "W6ABC", Grid = "CM97" }; a.Cty.Assegna(qw);
+                    Ok(qw.Zona == 3, "W6ABC CM97 -> zona 3 (" + qw.Zona + ")");
+                    var m = Statistiche.CalcolaMarathon(a.Tutti, 2026, Prova.Adesso);
+                    Info("DX Marathon 2026: paesi " + m.Paesi.Count + ", zone " + m.Zone.Count + " (stimate " + m.ZoneStimate + "), punteggio " + m.Punteggio + ", sconosciuti " + m.Sconosciuti);
+                    Ok(m.Paesi.Count > 20 && m.Zone.Count > 5, "DX Marathon calcolato");
+                    Ok(m.Progressivo[11] == m.Punteggio, "progressivo di dicembre = punteggio");
+                }
+                else Info("cty.dat assente: prove di paesi e zone saltate");
+            }
+            catch (Exception ex) { Ok(false, "eccezione: " + ex); }
+            log.AppendLine(errori == 0 ? "ESITO: tutto bene" : "ESITO: " + errori + " errori");
+            Console.WriteLine(errori == 0 ? "ESITO: tutto bene" : "ESITO: " + errori + " errori");
+            try { File.WriteAllText(Path.Combine(dir, "autotest.txt"), log.ToString()); } catch { }
+            return errori == 0 ? 0 : 1;
+        }
+
+        static void Prova1(Cty c, string call, string pref, int zona)
+        {
+            int z; bool p;
+            var e = c.Cerca(call, out z, out p);
+            Ok(e != null && e.Prefisso == pref && z == zona, call + " -> " + pref + " zona " + zona + " (trovato " + (e == null ? "niente" : e.Prefisso + " " + e.Nome + " zona " + z) + ")");
+        }
+    }
+
+    public static class Schermate
+    {
+        public static int Esito;
+
+        public static void Avvia(IClassicDesktopStyleApplicationLifetime d, string dir)
+        {
+            Directory.CreateDirectory(dir);
+            AppPaths.DataDir = Path.Combine(dir, "data");
+            var imp = Impostazioni.Carica();
+            imp.Set("locatore", "JN70CN");
+            string adi = Path.Combine(AppPaths.DataDir, "wsjtx_log.adi");
+            var l = Prova.Genera();
+            Prova.Scrivi(adi, l, l.Count);
+            var a = new Archivio(imp) { Adesso = () => Prova.Adesso };
+            a.ImpostaFile(new[] { adi });
+            a.CaricaCty();
+            a.Aggiorna();
+            var w = new MainWindow(a) { WindowStartupLocation = WindowStartupLocation.Manual, Position = new PixelPoint(20, 20) };
+            d.MainWindow = w;
+            w.Opened += async (s, e) =>
+            {
+                try
+                {
+                    await Task.Delay(1200);
+                    Foto(w, Path.Combine(dir, "01-principale.png"));
+                    w.ApriStatistiche();
+                    var st = w.FinestraStatistiche;
+                    st.Height = 1250; st.Width = 920;
+                    for (int i = 0; i < StatsWindow.NomiSchede.Length; i++)
+                    {
+                        st.Scheda = i;
+                        await Task.Delay(900);
+                        Foto(st, Path.Combine(dir, "0" + (i + 2) + "-" + StatsWindow.NomiSchede[i].ToLowerInvariant().Replace(' ', '-') + ".png"));
+                    }
+                    File.WriteAllText(Path.Combine(dir, "statistiche.csv"), st.Csv());
+                    st.Close();
+                    var imw = new SettingsWindow(a, w);
+                    imw.Show(w);
+                    await Task.Delay(900);
+                    Foto(imw, Path.Combine(dir, "06-impostazioni.png"));
+                    imw.Close();
+                }
+                catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "errore.txt"), ex.ToString()); Esito = 1; }
+                d.Shutdown(Esito);
+            };
+        }
+
+        static void Foto(Window w, string percorso)
+        {
+            var size = w.ClientSize;
+            var rtb = new RenderTargetBitmap(new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width)), Math.Max(1, (int)Math.Ceiling(size.Height))), new Vector(96, 96));
+            rtb.Render(w);
+            rtb.Save(percorso);
+        }
+    }
+}
