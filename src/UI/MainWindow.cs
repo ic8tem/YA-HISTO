@@ -39,7 +39,7 @@ namespace YaHisto.UI
             Orizzontale = orizzontale ?? A.Imp.GetBool("orizzontale");
             Title = "YA-HISTO " + AppPaths.Versione;
             Icon = Icona();
-            Width = Orizzontale ? 1000 : 300; SizeToContent = SizeToContent.Height; CanResize = false;
+            Width = Orizzontale ? 1130 : 300; SizeToContent = SizeToContent.Height; CanResize = false;
             Background = Pal.Fondo; FontFamily = Pal.Inter;
             Topmost = A.Imp.GetBool("sempre_davanti");
             double x = A.Imp.GetD(kx, double.NaN), y = A.Imp.GetD(ky, double.NaN);
@@ -88,7 +88,8 @@ namespace YaHisto.UI
             if (!Orizzontale)
             {
                 var dock = new DockPanel();
-                var destra = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                var destra = new StackPanel { Spacing = 3 };
+                live.HorizontalAlignment = HorizontalAlignment.Right; giro.HorizontalAlignment = HorizontalAlignment.Right; giro.Padding = new Thickness(7, 0);
                 destra.Children.Add(live); destra.Children.Add(giro);
                 var testa = Pal.Testata(Lingua.L("Statistiche ADIF", "ADIF statistics"), "by Costantino IC8TEM", destra);
                 DockPanel.SetDock(testa, Dock.Top); dock.Children.Add(testa);
@@ -136,7 +137,7 @@ namespace YaHisto.UI
                 bImp.HorizontalAlignment = HorizontalAlignment.Stretch; bImp.HorizontalContentAlignment = HorizontalAlignment.Center;
                 bottoni.Children.Add(bStat); bottoni.Children.Add(bImp);
 
-                var fila = new Grid { ColumnDefinitions = new ColumnDefinitions("215,96,112,104,104,*,110"), Margin = new Thickness(8) };
+                var fila = new Grid { ColumnDefinitions = new ColumnDefinitions("228,100,128,122,128,*,112"), Margin = new Thickness(8) };
                 Control[] pezzi = { schedaOggi, rate, media, mese, anno, schedaUlt, bottoni };
                 for (int i = 0; i < pezzi.Length; i++)
                 {
