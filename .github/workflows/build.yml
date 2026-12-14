@@ -85,7 +85,7 @@ jobs:
           - { rid: linux-arm,        nome: linux-arm,        w7: false, os: ubuntu-latest }
           - { rid: linux-musl-x64,   nome: linux-musl-x64,   w7: false, os: ubuntu-latest }
           - { rid: linux-musl-arm64, nome: linux-musl-arm64, w7: false, os: ubuntu-latest }
-          - { rid: osx-arm64,        nome: osx-arm64,        w7: false, os: macos-latest }
+          - { rid: osx-arm64,        nome: osx-arm64,        w7: false, os: macos-14 }
           - { rid: osx-x64,          nome: osx-x64,          w7: false, os: macos-latest }
     steps:
       # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
@@ -133,7 +133,8 @@ jobs:
   # installatori costruiti dagli zip appena compilati.
   # Windows: setup.exe con Inno Setup (C:\YA-HISTO, senza amministratore); Linux: .deb e .rpm (/opt/YA-HISTO); Mac: .dmg.
   installatori-windows:
-    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release' || github.event_name == 'workflow_dispatch'
+    # always(): se una macchina Mac non arriva, Windows e Linux escono lo stesso
+    if: always() && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release' || github.event_name == 'workflow_dispatch')
     needs: [ pacchetti ]
     runs-on: windows-latest
     steps:
@@ -175,7 +176,8 @@ jobs:
 
   # 1.3.1: come YA-MS. Pacchetti per architettura, ciascuno sul suo runner (l'AppImage ARM64 si costruisce su un processore ARM).
   installatori-linux:
-    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release' || github.event_name == 'workflow_dispatch'
+    # always(): se una macchina Mac non arriva, Windows e Linux escono lo stesso
+    if: always() && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release' || github.event_name == 'workflow_dispatch')
     needs: [ pacchetti ]
     strategy:
       fail-fast: false
@@ -233,7 +235,9 @@ jobs:
           path: dist/*
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release'
+    # pubblica anche se i pacchetti Mac mancano (le macchine macOS di GitHub a volte restano in coda e vengono annullate);
+    # rilanciando il job Mac, i file mancanti si aggiungono alla stessa Release
+    if: always() && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release') && needs.installatori-windows.result == 'success' && needs.installatori-linux.result == 'success'
     needs: [ pacchetti, installatori-windows, installatori-linux ]
     runs-on: ubuntu-latest
     steps:
