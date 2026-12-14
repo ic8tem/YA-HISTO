@@ -13,6 +13,7 @@
 - Numeri per script esterni: `YA-HISTO --say-qso-wrk-day`, `--say-all`, `--json` (elenco con `--help`).
 
 <p><img src="docs/schermate/01-principale.png" width="260" align="top"> <img src="docs/schermate/02-mesi-e-anni.png" width="560" align="top"></p>
+<p><img src="docs/schermate/07-orizzontale.png" width="840"></p>
 <p><img src="docs/schermate/03-mappa-di-calore.png" width="410"> <img src="docs/schermate/05-dx-marathon.png" width="410"></p>
 
 Scarica l'ultima versione da [Releases](https://github.com/ic8tem/YA-HISTO/releases): ogni pacchetto ha il suo `.sha256`
