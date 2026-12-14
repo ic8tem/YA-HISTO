@@ -108,8 +108,14 @@ namespace YaHisto
                 if (x.b.Contains(b0)) break;
                 if (banda == null && tent > 10) { b0 = x.b.Split(' ')[0]; break; }
             }
-            var sb = new StringBuilder();
-            foreach (char c in x.m) sb.Append(c == '#' ? (char)('0' + rnd.Next(1, 10)) : c == '@' ? (char)('A' + rnd.Next(26)) : c);
+            // niente prefissi di isole e territori a parte (EA8 Canarie, CT3 Madeira, VK9...): avrebbero il locatore del paese principale
+            string[] aParte = { "EA6", "EA8", "EA9", "CT3", "CT8", "CT9", "VK9", "VK0", "ZS7", "ZS8", "ZS9", "SV5", "SV9", "OH0", "LA0", "JA0", "VE0" };
+            StringBuilder sb;
+            do
+            {
+                sb = new StringBuilder();
+                foreach (char c in x.m) sb.Append(c == '#' ? (char)('0' + rnd.Next(1, 10)) : c == '@' ? (char)('A' + rnd.Next(26)) : c);
+            } while (x.m.Contains("#") && Array.Exists(aParte, p => sb.ToString().StartsWith(p)));
             string mode = b0 == "2m" && rnd.NextDouble() < 0.12 ? "MSK144" : b0 == "70cm" && rnd.NextDouble() < 0.3 ? "Q65" : rnd.NextDouble() < 0.07 ? "CW" : rnd.NextDouble() < 0.15 ? "FT4" : "FT8";
             double f = b0 == "2m" ? 144.174 : b0 == "6m" ? 50.313 : b0 == "70cm" ? 432.174 : 70.154;
             return new R { T = t, Call = sb.ToString(), Grid = x.g[rnd.Next(x.g.Length)], Band = b0, Mode = mode, F = f };
