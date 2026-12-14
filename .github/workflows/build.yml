@@ -85,7 +85,7 @@ jobs:
           - { rid: linux-arm,        nome: linux-arm,        w7: false, os: ubuntu-latest }
           - { rid: linux-musl-x64,   nome: linux-musl-x64,   w7: false, os: ubuntu-latest }
           - { rid: linux-musl-arm64, nome: linux-musl-arm64, w7: false, os: ubuntu-latest }
-          - { rid: osx-arm64,        nome: osx-arm64,        w7: false, os: macos-14 }
+          - { rid: osx-arm64,        nome: osx-arm64,        w7: false, os: macos-latest }
           - { rid: osx-x64,          nome: osx-x64,          w7: false, os: macos-latest }
     steps:
       # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
