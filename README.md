@@ -7,6 +7,9 @@
   bande e quadrati, DX Marathon (paesi + zone CQ dell'anno).
 - Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
 
+<p><img src="docs/schermate/01-principale.png" width="260" align="top"> <img src="docs/schermate/02-mesi-e-anni.png" width="560" align="top"></p>
+<p><img src="docs/schermate/03-mappa-di-calore.png" width="410"> <img src="docs/schermate/05-dx-marathon.png" width="410"></p>
+
 Scarica l'ultima versione da [Releases](https://github.com/ic8tem/YA-HISTO/releases): ogni pacchetto ha il suo `.sha256`
 e l'elenco completo è in `SHA256SUMS.txt`.
 

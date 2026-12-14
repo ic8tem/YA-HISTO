@@ -37,8 +37,8 @@ namespace YaHisto.UI
             scheda = (int)A.Imp.GetD("stat_scheda", 0);
             if (scheda < 0 || scheda > 3) scheda = 0;
 
-            cbAnno = new ComboBox { MinWidth = 110, FontSize = 12, CornerRadius = new CornerRadius(14) };
-            cbBanda = new ComboBox { MinWidth = 130, FontSize = 12, CornerRadius = new CornerRadius(14) };
+            cbAnno = new ComboBox { MinWidth = 110, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
+            cbBanda = new ComboBox { MinWidth = 130, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
             var bCsv = Pal.Pillola("Esporta CSV");
             bCsv.Click += async (s, e) => await EsportaCsv();
             cbAnno.SelectionChanged += (s, e) => { if (!riempio) Ricostruisci(); };
@@ -140,7 +140,7 @@ namespace YaHisto.UI
             sottotitolo1.Text = "Statistiche";
             sottotitolo2.Text = Fmt.N(A.Tutti.Count) + " QSO" + (anni.Count > 0 ? " · " + anni.Min() + (anni.Count > 1 ? "–" + anni.Max() : "") : "");
             int nf = A.Sorgenti.Count;
-            statoSx.Text = "Letti " + Fmt.N(A.Tutti.Count) + " QSO da " + nf + (nf == 1 ? " file" : " file") + " in " + Fmt.D1(A.UltimaLetturaSec) + " s";
+            statoSx.Text = Fmt.N(A.Tutti.Count) + " QSO da " + nf + " file ADIF · aggiornato alle " + DateTime.Now.ToString("HH:mm:ss");
             statoDx.Text = A.StatoCty;
             Control c;
             try
@@ -278,7 +278,7 @@ namespace YaHisto.UI
                 r.OdxKm >= 0 ? Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "—", r.OdxCall
             }).ToList();
             tab.Add(new[] { "Totale", Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { "Banda", "QSO", "Quadrati", "Nuovi " + annoNuovi, "Campi", "Ultimo nuovo", "ODX", "Nominativo ODX" }, tab, 1));
+            s.Children.Add(Pal.Tabella(new[] { "Banda", "QSO", "Quadrati", "Nuovi " + annoNuovi, "Campi", "Ultimo nuovo", "ODX", "ODX con" }, tab, 1));
             string nota = (y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".";
             s.Children.Add(Pal.T(nota, 11, null, Pal.Grigio));
@@ -334,15 +334,15 @@ namespace YaHisto.UI
                     new TextBlock { Text = "Mancano: " + (mancano.Count > 0 ? string.Join(" ", mancano) : "nessuna"), FontSize = 12, Foreground = Pal.Grigio, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }
                 }
             }, new Thickness(12, 10)));
-            var righe = m.Paesi.Select((x, i) => new[]
+            var righe = m.Paesi.Select(x => new[]
             {
-                (i + 1).ToString(), x.paese.Nome, x.paese.Prefisso, x.primo.Zona > 0 ? x.primo.Zona + (x.primo.ZonaStimata ? "*" : "") : "—",
+                x.paese.Nome, x.paese.Prefisso, x.primo.Zona > 0 ? x.primo.Zona + (x.primo.ZonaStimata ? "*" : "") : "—",
                 Fmt.DataBreve(x.primo.Utc), x.primo.Call, Bande.Vista(x.primo.Band)
             }).ToList();
             if (righe.Count > 0)
             {
                 s.Children.Add(Titolo("Paesi del " + y + " in ordine di arrivo (* = zona stimata)"));
-                s.Children.Add(Pal.Tabella(new[] { "#", "Paese", "Prefisso", "Zona", "Primo QSO", "Nominativo", "Banda" }, righe, 3));
+                s.Children.Add(Pal.Tabella(new[] { "Paese", "Prefisso", "Zona", "Primo QSO", "Nominativo", "Banda" }, righe, 2));
             }
             s.Children.Add(new TextBlock
             {
