@@ -6,6 +6,9 @@
 - Statistiche: mesi e anni (istogramma, mese migliore dell'anno e in media, giorno record, progressivo), mappa di calore,
   bande e quadrati, DX Marathon (paesi + zone CQ dell'anno).
 - Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
+- Giornata di lavoro che comincia all'ora che vuoi (ora locale, predefinita 07:00).
+- Italiano e inglese.
+- Numeri per script esterni: `YA-HISTO --say-qso-wrk-day`, `--say-all`, `--json` (elenco con `--help`).
 
 <p><img src="docs/schermate/01-principale.png" width="260" align="top"> <img src="docs/schermate/02-mesi-e-anni.png" width="560" align="top"></p>
 <p><img src="docs/schermate/03-mappa-di-calore.png" width="410"> <img src="docs/schermate/05-dx-marathon.png" width="410"></p>
@@ -14,6 +17,9 @@ Scarica l'ultima versione da [Releases](https://github.com/ic8tem/YA-HISTO/relea
 e l'elenco completo è in `SHA256SUMS.txt`.
 
 *QSO counter and ADIF statistics (WSJT-X log): QSO/hour, months and years, bands and grid squares, CQ DX Marathon.*
+
+## Grazie
+- IU5HIU Simona: versione inglese e parametri per script
 
 ## Riconoscimenti
 - cty.dat di Jim Reisert AD1C ([country-files.com](https://www.country-files.com))

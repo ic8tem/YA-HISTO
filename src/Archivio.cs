@@ -51,7 +51,7 @@ namespace YaHisto
                 }
                 catch { }
             }
-            StatoCty = "cty.dat assente";
+            StatoCty = Lingua.L("cty.dat assente", "cty.dat missing");
         }
 
         public void ImpostaFile(IEnumerable<string> percorsi)

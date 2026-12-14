@@ -14,9 +14,9 @@ namespace YaHisto
             ("60m",5.06,5.45,"60 m"),("40m",7.0,7.3,"40 m"),("30m",10.1,10.15,"30 m"),("20m",14.0,14.35,"20 m"),
             ("17m",18.068,18.168,"17 m"),("15m",21.0,21.45,"15 m"),("12m",24.89,24.99,"12 m"),("10m",28.0,29.7,"10 m"),
             ("8m",40.0,45.0,"8 m"),("6m",50.0,54.0,"6 m"),("5m",54.000001,69.9,"5 m"),("4m",70.0,71.0,"4 m"),
-            ("2m",144.0,148.0,"2 m"),("1.25m",222.0,225.0,"1,25 m"),("70cm",420.0,450.0,"70 cm"),("33cm",902.0,928.0,"33 cm"),
+            ("2m",144.0,148.0,"2 m"),("1.25m",222.0,225.0,"1.25 m"),("70cm",420.0,450.0,"70 cm"),("33cm",902.0,928.0,"33 cm"),
             ("23cm",1240.0,1300.0,"23 cm"),("13cm",2300.0,2450.0,"13 cm"),("9cm",3300.0,3500.0,"9 cm"),("6cm",5650.0,5925.0,"6 cm"),
-            ("3cm",10000.0,10500.0,"3 cm"),("1.25cm",24000.0,24250.0,"1,25 cm"),("6mm",47000.0,47200.0,"6 mm"),("4mm",75500.0,81000.0,"4 mm"),
+            ("3cm",10000.0,10500.0,"3 cm"),("1.25cm",24000.0,24250.0,"1.25 cm"),("6mm",47000.0,47200.0,"6 mm"),("4mm",75500.0,81000.0,"4 mm"),
         };
 
         public static string Normalizza(string b)
@@ -92,8 +92,12 @@ namespace YaHisto
     /// <summary>Numeri e date all'italiana senza dipendere dalle impostazioni internazionali del sistema.</summary>
     public static class Fmt
     {
-        public static readonly string[] Mesi = { "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre" };
-        public static readonly string[] MesiBrevi = { "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic" };
+        static readonly string[] MesiIt = { "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre" };
+        static readonly string[] MesiEn = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+        static readonly string[] BreviIt = { "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic" };
+        static readonly string[] BreviEn = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        public static string[] Mesi => Lingua.It ? MesiIt : MesiEn;
+        public static string[] MesiBrevi => Lingua.It ? BreviIt : BreviEn;
 
         public static string N(long v)
         {
@@ -101,13 +105,13 @@ namespace YaHisto
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < s.Length; i++)
             {
-                if (i > 0 && (s.Length - i) % 3 == 0) sb.Append('.');
+                if (i > 0 && (s.Length - i) % 3 == 0) sb.Append(Lingua.It ? '.' : ',');
                 sb.Append(s[i]);
             }
             return (v < 0 ? "-" : "") + sb.ToString();
         }
 
-        public static string D1(double v) => v.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+        public static string D1(double v) { string r = v.ToString("0.0", CultureInfo.InvariantCulture); return Lingua.It ? r.Replace('.', ',') : r; }
         public static string Maiusc(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
         public static string Data(DateTime d) => d.Day + " " + Mesi[d.Month - 1] + " " + d.Year;
         public static string DataBreve(DateTime d) => d.Day + " " + MesiBrevi[d.Month - 1];

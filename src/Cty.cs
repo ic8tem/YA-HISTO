@@ -218,7 +218,7 @@ namespace YaHisto
                 {
                     h.DefaultRequestHeaders.UserAgent.ParseAdd("YA-HISTO/" + AppPaths.Versione);
                     string t = await h.GetStringAsync(Indirizzo);
-                    if (!t.Contains("Italy") || !t.Contains(";")) return "il file scaricato non sembra cty.dat";
+                    if (!t.Contains("Italy") || !t.Contains(";")) return Lingua.L("il file scaricato non sembra cty.dat", "the downloaded file doesn't look like cty.dat");
                     Directory.CreateDirectory(AppPaths.DataDir);
                     string dest = Path.Combine(AppPaths.DataDir, "cty.dat");
                     File.WriteAllText(dest + ".tmp", t);

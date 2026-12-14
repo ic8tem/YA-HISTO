@@ -36,13 +36,37 @@ namespace YaHisto
         public int Punteggio => Paesi.Count + Zone.Count;
     }
 
+    /// <summary>Giornata di lavoro: comincia all'ora scelta in ora locale (predefinita 07:00, richiesta di IC8TEM del 14/12/2026),
+    /// cosi' chi opera dalle 7 fino alle 2 di notte ha tutti i QSO nella stessa giornata. Con 0 la giornata comincia a mezzanotte locale.</summary>
+    public static class Giornata
+    {
+        public static int Ora = 7;
+        public static TimeZoneInfo Zona = TimeZoneInfo.Local;
+
+        /// <summary>Inizio (UTC) della giornata di lavoro che contiene l'istante dato.</summary>
+        public static DateTime Inizio(DateTime nowUtc)
+        {
+            var loc = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(nowUtc, DateTimeKind.Utc), Zona);
+            var s = loc.Date.AddHours(Ora);
+            if (loc < s) s = s.AddDays(-1);
+            s = DateTime.SpecifyKind(s, DateTimeKind.Unspecified);
+            if (Zona.IsInvalidTime(s)) s = s.AddHours(1);   // ora saltata al passaggio all'ora legale
+            return DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeToUtc(s, Zona), DateTimeKind.Utc);
+        }
+
+        /// <summary>Data (locale) della giornata di lavoro a cui appartiene un QSO.</summary>
+        public static DateTime Di(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zona).AddHours(-Ora).Date;
+
+        public static string Dalle => Ora.ToString("00") + ":00";
+    }
+
     public static class Statistiche
     {
         // ------------------------------------------------------------------ finestra principale
         public static Oggi CalcolaOggi(List<Qso> l, DateTime now)
         {
             var o = new Oggi();
-            DateTime oggi = now.Date;
+            DateTime oggi = Giornata.Inizio(now);
             var diOggi = new List<DateTime>();
             DateTime inizioMese = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             DateTime inizioPrec = inizioMese.AddMonths(-1);
@@ -132,7 +156,7 @@ namespace YaHisto
         public static (DateTime giorno, int n) GiornoRecord(IEnumerable<Qso> l)
         {
             var d = new Dictionary<DateTime, int>();
-            foreach (var q in l) { int n; d.TryGetValue(q.Utc.Date, out n); d[q.Utc.Date] = n + 1; }
+            foreach (var q in l) { var g = Giornata.Di(q.Utc); int n; d.TryGetValue(g, out n); d[g] = n + 1; }
             if (d.Count == 0) return (DateTime.MinValue, 0);
             var best = d.OrderByDescending(x => x.Value).ThenBy(x => x.Key).First();
             return (best.Key, best.Value);

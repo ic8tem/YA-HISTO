@@ -14,6 +14,7 @@ namespace YaHisto.UI
     public sealed class MainWindow : Window
     {
         readonly Archivio A;
+        readonly TextBlock oggiEt;
         readonly TextBlock oggiN, oggiNota, live, ultCall, ultInfo, ultOra, ultBanda;
         readonly Border ultBandaBordo;
         readonly Andamento andamento;
@@ -42,7 +43,7 @@ namespace YaHisto.UI
 
             live = new TextBlock { Text = "● live", FontSize = 11, Foreground = Pal.VerdeLuce };
             var dock = new DockPanel();
-            var testa = Pal.Testata("Statistiche ADIF", "by Costantino IC8TEM", live);
+            var testa = Pal.Testata(Lingua.L("Statistiche ADIF", "ADIF statistics"), "by Costantino IC8TEM", live);
             DockPanel.SetDock(testa, Dock.Top); dock.Children.Add(testa);
 
             stato = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
@@ -54,17 +55,19 @@ namespace YaHisto.UI
             oggiN = new TextBlock { Text = "0", FontSize = 40, FontWeight = FontWeight.SemiBold, Foreground = Pal.BluScuro };
             oggiNota = new TextBlock { Text = "", FontSize = 11, Foreground = Pal.Grigio };
             var so = new StackPanel();
-            so.Children.Add(new TextBlock { Text = "QSO oggi (UTC)", FontSize = 11, Foreground = Pal.Grigio });
+            oggiEt = new TextBlock { FontSize = 11, Foreground = Pal.Grigio };
+            RicostruisciEtichette();
+            so.Children.Add(oggiEt);
             so.Children.Add(oggiN); so.Children.Add(oggiNota);
             andamento = new Andamento { VerticalAlignment = VerticalAlignment.Center };
-            ToolTip.SetTip(andamento, "QSO per ora nelle ultime 12 ore");
+            ToolTip.SetTip(andamento, Lingua.L("QSO per ora nelle ultime 12 ore", "QSOs per hour in the last 12 hours"));
             var go = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             go.Children.Add(so); Grid.SetColumn(andamento, 1); go.Children.Add(andamento);
             corpo.Children.Add(Pal.Scheda(go));
 
-            rate = new Misura("Rate 60 min"); media = new Misura("Media ore operate"); mese = new Misura("Mese"); anno = new Misura("Anno");
-            ToolTip.SetTip(rate, "QSO negli ultimi 60 minuti");
-            ToolTip.SetTip(media, "QSO di oggi diviso il tempo in aria (le pause oltre 20 minuti non contano)");
+            rate = new Misura("Rate 60 min"); media = new Misura(Lingua.L("Media ore operate", "Avg on-air hours")); mese = new Misura(Lingua.L("Mese", "Month")); anno = new Misura(Lingua.L("Anno", "Year"));
+            ToolTip.SetTip(rate, Lingua.L("QSO negli ultimi 60 minuti", "QSOs in the last 60 minutes"));
+            ToolTip.SetTip(media, Lingua.L("QSO di oggi diviso il tempo in aria (le pause oltre 20 minuti non contano)", "Today's QSOs divided by on-air time (breaks over 20 minutes don't count)"));
             corpo.Children.Add(Pal.Colonne(2, 8, rate, media, mese, anno));
 
             // ultimo QSO
@@ -80,8 +83,8 @@ namespace YaHisto.UI
             Grid.SetColumn(ultOra, 3); gu.Children.Add(ultOra);
             corpo.Children.Add(Pal.Scheda(gu));
 
-            var bStat = Pal.Pillola("Statistiche", true); bStat.HorizontalAlignment = HorizontalAlignment.Stretch; bStat.HorizontalContentAlignment = HorizontalAlignment.Center;
-            var bImp = Pal.Pillola("Impostazioni");
+            var bStat = Pal.Pillola(Lingua.L("Statistiche", "Statistics"), true); bStat.HorizontalAlignment = HorizontalAlignment.Stretch; bStat.HorizontalContentAlignment = HorizontalAlignment.Center;
+            var bImp = Pal.Pillola(Lingua.L("Impostazioni", "Settings"));
             bStat.Click += (s, e) => ApriStatistiche();
             bImp.Click += (s, e) => new SettingsWindow(A, this).ShowDialog(this);
             var gb = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,Auto") };
@@ -100,6 +103,21 @@ namespace YaHisto.UI
                 timer.Stop();
                 stats?.Close();
             };
+        }
+
+        public void RicostruisciEtichette()
+        {
+            oggiEt.Text = Lingua.L("QSO oggi (dalle " + Giornata.Dalle + ")", "QSOs today (since " + Giornata.Dalle + ")");
+            versioneVista = -1;
+        }
+
+        /// <summary>Dopo il cambio di lingua: nuova finestrina al posto di questa.</summary>
+        public void Ricrea()
+        {
+            var nw = new MainWindow(A);
+            if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime d) d.MainWindow = nw;
+            nw.Show();
+            Close();
         }
 
         public void ApriStatistiche()
@@ -129,16 +147,16 @@ namespace YaHisto.UI
             versioneVista = A.Versione; ultimoMinuto = minuto;
             var o = Statistiche.CalcolaOggi(A.Tutti, now);
             oggiN.Text = Fmt.N(o.Qso);
-            oggiNota.Text = o.UltimaOra > 0 ? "+" + o.UltimaOra + " nell'ultima ora" : (o.Qso > 0 ? "nessuno nell'ultima ora" : "in attesa del primo QSO");
+            oggiNota.Text = o.UltimaOra > 0 ? "+" + o.UltimaOra + Lingua.L(" nell'ultima ora", " in the last hour") : (o.Qso > 0 ? Lingua.L("nessuno nell'ultima ora", "none in the last hour") : Lingua.L("in attesa del primo QSO", "waiting for the first QSO"));
             andamento.Valori = o.Ore12; andamento.InvalidateVisual();
-            rate.Imposta(o.UltimaOra.ToString(), "picco oggi " + o.Picco60, o.UltimaOra > 0 ? Pal.Verde : Pal.Testo);
+            rate.Imposta(o.UltimaOra.ToString(), Lingua.L("picco oggi ", "today's peak ") + o.Picco60, o.UltimaOra > 0 ? Pal.Verde : Pal.Testo);
             int min = (int)Math.Round(o.MinutiInAria);
-            media.Imposta(o.Qso > 0 ? Fmt.D1(o.Media) : "—", o.Qso > 0 ? (min / 60) + " h " + (min % 60).ToString("00") + " min in aria" : "nessun QSO oggi");
+            media.Imposta(o.Qso > 0 ? Fmt.D1(o.Media) : "—", o.Qso > 0 ? (min / 60) + " h " + (min % 60).ToString("00") + Lingua.L(" min in aria", " min on air") : Lingua.L("nessun QSO oggi", "no QSOs today"));
             mese.Etichetta.Text = o.NomeMese;
-            string conf = o.MesePrecStessiGiorni > 0 ? Fmt.Perc((o.Mese - o.MesePrecStessiGiorni) * 100.0 / o.MesePrecStessiGiorni) + " su " + o.NomeMesePrec : o.NomeMesePrec + ": " + Fmt.N(o.MesePrecTotale);
+            string conf = o.MesePrecStessiGiorni > 0 ? Fmt.Perc((o.Mese - o.MesePrecStessiGiorni) * 100.0 / o.MesePrecStessiGiorni) + Lingua.L(" su ", " vs ") + o.NomeMesePrec : o.NomeMesePrec + ": " + Fmt.N(o.MesePrecTotale);
             mese.Imposta(Fmt.N(o.Mese), conf);
-            anno.Etichetta.Text = "Anno " + o.AnnoNum;
-            anno.Imposta(Fmt.N(o.Anno), o.PrimoAnno > 0 ? "dal " + o.PrimoAnno + ": " + Fmt.N(o.Totale) : "");
+            anno.Etichetta.Text = Lingua.L("Anno ", "Year ") + o.AnnoNum;
+            anno.Imposta(Fmt.N(o.Anno), o.PrimoAnno > 0 ? Lingua.L("dal ", "since ") + o.PrimoAnno + ": " + Fmt.N(o.Totale) : "");
             var u = A.Ultimo ?? (A.Tutti.Count > 0 ? A.Tutti[A.Tutti.Count - 1] : null);
             if (u != null)
             {
@@ -151,9 +169,9 @@ namespace YaHisto.UI
                 double km = Locatore.DistanzaKm(u.MyGrid != "" ? u.MyGrid : A.MioLocatore, u.Grid);
                 if (km >= 0) parti.Add(Fmt.N((long)Math.Round(km)) + " km");
                 ultInfo.Text = string.Join(" · ", parti);
-                ultOra.Text = u.Utc.Date == now.Date ? Fmt.Ora(u.Utc) : Fmt.DataBreve(u.Utc);
+                ultOra.Text = u.Utc >= Giornata.Inizio(now) ? Fmt.Ora(u.Utc) : Fmt.DataBreve(u.Utc);
             }
-            else { ultBanda.Text = "—"; ultCall.Text = "nessun QSO"; ultInfo.Text = ""; ultOra.Text = ""; }
+            else { ultBanda.Text = "—"; ultCall.Text = Lingua.L("nessun QSO", "no QSOs"); ultInfo.Text = ""; ultOra.Text = ""; }
             Stato();
             stats?.AggiornaSeCambiato();
         }
@@ -184,11 +202,11 @@ namespace YaHisto.UI
                     new Avalonia.Controls.Documents.Run("● ") { Foreground = s.Presente ? Pal.VerdeLuce : Pal.B("#F87171") },
                     new Avalonia.Controls.Documents.Run(s.Nome)
                 };
-                ToolTip.SetTip(t, s.Percorso + (s.Errore != "" ? "\n" + s.Errore : "\nQSO letti: " + s.Letti));
+                ToolTip.SetTip(t, s.Percorso + (s.Errore != "" ? "\n" + s.Errore : Lingua.L("\nQSO letti: ", "\nQSOs read: ") + s.Letti));
                 stato.Children.Add(t);
             }
-            if (A.Sorgenti.Count == 0) stato.Children.Add(new TextBlock { Text = "nessun file ADIF: apri Impostazioni", FontSize = 11, Foreground = Pal.B("#FCA5A5") });
-            live.Text = ok ? "● live" : "● fermo";
+            if (A.Sorgenti.Count == 0) stato.Children.Add(new TextBlock { Text = Lingua.L("nessun file ADIF: apri Impostazioni", "no ADIF file: open Settings"), FontSize = 11, Foreground = Pal.B("#FCA5A5") });
+            live.Text = ok ? "● live" : Lingua.L("● fermo", "● stopped");
             live.Foreground = ok ? Pal.VerdeLuce : Pal.B("#F87171");
         }
     }

@@ -20,7 +20,8 @@ namespace YaHisto.UI
         readonly ScrollViewer scorri;
         readonly TextBlock statoSx, statoDx, sottotitolo1, sottotitolo2;
         readonly List<Button> schede = new List<Button>();
-        public static readonly string[] NomiSchede = { "Mesi e anni", "Mappa di calore", "Bande e quadrati", "DX Marathon" };
+        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e quadrati", "DX Marathon" } : new[] { "Months and years", "Heat map", "Bands and squares", "DX Marathon" };
+        public static readonly string[] NomiFile = { "mesi-e-anni", "mappa-di-calore", "bande-e-quadrati", "dx-marathon" };
         int scheda, versioneVista = -1;
         bool riempio;
         List<int> anniCombo = new List<int>();
@@ -29,7 +30,7 @@ namespace YaHisto.UI
         public StatsWindow(Archivio a)
         {
             A = a;
-            Title = "YA-HISTO " + AppPaths.Versione + " - statistiche";
+            Title = "YA-HISTO " + AppPaths.Versione + Lingua.L(" - statistiche", " - statistics");
             Icon = MainWindow.Icona();
             Width = A.Imp.GetD("stat_w", 900); Height = A.Imp.GetD("stat_h", 680); MinWidth = 720; MinHeight = 480;
             Background = Pal.Fondo; FontFamily = Pal.Inter;
@@ -39,16 +40,16 @@ namespace YaHisto.UI
 
             cbAnno = new ComboBox { MinWidth = 110, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
             cbBanda = new ComboBox { MinWidth = 130, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
-            var bCsv = Pal.Pillola("Esporta CSV");
+            var bCsv = Pal.Pillola(Lingua.L("Esporta CSV", "Export CSV"));
             bCsv.Click += async (s, e) => await EsportaCsv();
             cbAnno.SelectionChanged += (s, e) => { if (!riempio) Ricostruisci(); };
             cbBanda.SelectionChanged += (s, e) => { if (!riempio) Ricostruisci(); };
             var destra = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-            destra.Children.Add(Pal.T("Anno", 11, null, Pal.NotteTesto)); destra.Children.Add(cbAnno);
-            destra.Children.Add(Pal.T("Banda", 11, null, Pal.NotteTesto)); destra.Children.Add(cbBanda);
+            destra.Children.Add(Pal.T(Lingua.L("Anno", "Year"), 11, null, Pal.NotteTesto)); destra.Children.Add(cbAnno);
+            destra.Children.Add(Pal.T(Lingua.L("Banda", "Band"), 11, null, Pal.NotteTesto)); destra.Children.Add(cbBanda);
             destra.Children.Add(bCsv);
 
-            var testa = Pal.Testata("Statistiche", "", destra);
+            var testa = Pal.Testata(Lingua.L("Statistiche", "Statistics"), "", destra);
             var sotto = (StackPanel)((Grid)testa.Child).Children[1];
             sottotitolo1 = (TextBlock)sotto.Children[0]; sottotitolo2 = (TextBlock)sotto.Children[1];
 
@@ -104,7 +105,7 @@ namespace YaHisto.UI
                 if (!anni.SequenceEqual(anniCombo))
                 {
                     anniCombo = anni;
-                    var voci = new List<string> { "Tutti" }; voci.AddRange(anni.Select(x => x.ToString()));
+                    var voci = new List<string> { Lingua.L("Tutti", "All") }; voci.AddRange(anni.Select(x => x.ToString()));
                     cbAnno.ItemsSource = voci;
                     int now = A.Adesso().Year;
                     int vuoi = primaVolta ? (anni.Contains(now) ? now : 0) : annoPrima;
@@ -114,7 +115,7 @@ namespace YaHisto.UI
                 if (!bande.SequenceEqual(bandeCombo))
                 {
                     bandeCombo = bande;
-                    var voci = new List<string> { "Tutte" }; voci.AddRange(bande.Select(Bande.Vista));
+                    var voci = new List<string> { Lingua.L("Tutte", "All") }; voci.AddRange(bande.Select(Bande.Vista));
                     cbBanda.ItemsSource = voci;
                     int idx = bandaPrima == "" ? 0 : bande.IndexOf(bandaPrima) + 1;
                     cbBanda.SelectedIndex = idx < 0 ? 0 : idx;
@@ -137,10 +138,10 @@ namespace YaHisto.UI
             versioneVista = A.Versione;
             for (int i = 0; i < schede.Count; i++) { if (i == scheda) { if (!schede[i].Classes.Contains("on")) schede[i].Classes.Add("on"); } else schede[i].Classes.Remove("on"); }
             var anni = anniCombo;
-            sottotitolo1.Text = "Statistiche";
+            sottotitolo1.Text = Lingua.L("Statistiche", "Statistics");
             sottotitolo2.Text = Fmt.N(A.Tutti.Count) + " QSO" + (anni.Count > 0 ? " · " + anni.Min() + (anni.Count > 1 ? "–" + anni.Max() : "") : "");
             int nf = A.Sorgenti.Count;
-            statoSx.Text = Fmt.N(A.Tutti.Count) + " QSO da " + nf + " file ADIF · aggiornato alle " + DateTime.Now.ToString("HH:mm:ss");
+            statoSx.Text = Fmt.N(A.Tutti.Count) + Lingua.L(" QSO da ", " QSOs from ") + nf + Lingua.L(" file ADIF · aggiornato alle ", " ADIF file(s) · updated at ") + DateTime.Now.ToString("HH:mm:ss");
             statoDx.Text = A.StatoCty;
             Control c;
             try
@@ -153,13 +154,13 @@ namespace YaHisto.UI
                     default: c = MesiAnni(); break;
                 }
             }
-            catch (Exception ex) { c = Pal.T("Errore nel calcolo: " + ex.Message, 13, null, Pal.Rosso); }
+            catch (Exception ex) { c = Pal.T(Lingua.L("Errore nel calcolo: ", "Calculation error: ") + ex.Message, 13, null, Pal.Rosso); }
             contenuto.Content = c;
         }
 
         static TextBlock Titolo(string s) => new TextBlock { Text = s, FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = Pal.Testo, Margin = new Thickness(0, 0, 0, 6) };
 
-        Control Vuoto() => Pal.Scheda(Pal.T(A.Sorgenti.Count == 0 ? "Nessun file ADIF scelto: apri Impostazioni nella finestra principale." : "Nessun QSO nei file scelti.", 13, null, Pal.Grigio), new Thickness(16));
+        Control Vuoto() => Pal.Scheda(Pal.T(A.Sorgenti.Count == 0 ? Lingua.L("Nessun file ADIF scelto: apri Impostazioni nella finestra principale.", "No ADIF file chosen: open Settings in the main window.") : Lingua.L("Nessun QSO nei file scelti.", "No QSOs in the chosen files."), 13, null, Pal.Grigio), new Thickness(16));
 
         // ------------------------------------------------------------------ Mesi e anni
         Control MesiAnni()
@@ -174,8 +175,8 @@ namespace YaHisto.UI
             var s = new StackPanel { Spacing = 10 };
             int y = AnnoScelto;
             string periodoMedia = anni.First() == anni.Last() ? anni.First().ToString() : anni.First() + "–" + anni.Last();
-            var cMedia = new Misura("Mese migliore in media").Imposta(Fmt.Maiusc(Fmt.Mesi[bm]), Fmt.N((long)Math.Round(medie[bm])) + " QSO/anno (" + periodoMedia + ")");
-            var ist = new Istogramma { Media = medie, LegendaMedia = "media " + periodoMedia };
+            var cMedia = new Misura(Lingua.L("Mese migliore in media", "Best month on average")).Imposta(Fmt.Maiusc(Fmt.Mesi[bm]), Fmt.N((long)Math.Round(medie[bm])) + Lingua.L(" QSO/anno (", " QSOs/year (") + periodoMedia + ")");
+            var ist = new Istogramma { Media = medie, LegendaMedia = Lingua.L("media ", "average ") + periodoMedia };
             if (y > 0)
             {
                 int[] v; if (!pm.TryGetValue(y, out v)) v = new int[12];
@@ -183,17 +184,17 @@ namespace YaHisto.UI
                 int best = Statistiche.IndiceMassimo(v);
                 var rec = Statistiche.GiornoRecord(l.Where(q => q.Utc.Year == y));
                 var pr = Statistiche.Progressivo(l, y, now);
-                var cProg = new Misura("Progressivo " + y);
-                if (pr.prec > 0) cProg.Imposta(Fmt.Perc((pr.anno - pr.prec) * 100.0 / pr.prec), "sul " + (y - 1) + " alla stessa data", pr.anno >= pr.prec ? Pal.Verde : Pal.Rosso);
-                else cProg.Imposta(Fmt.N(pr.anno), "nessun QSO nel " + (y - 1));
+                var cProg = new Misura(Lingua.L("Progressivo ", "Year to date ") + y);
+                if (pr.prec > 0) cProg.Imposta(Fmt.Perc((pr.anno - pr.prec) * 100.0 / pr.prec), Lingua.L("sul " + (y - 1) + " alla stessa data", "vs " + (y - 1) + " at the same date"), pr.anno >= pr.prec ? Pal.Verde : Pal.Rosso);
+                else cProg.Imposta(Fmt.N(pr.anno), Lingua.L("nessun QSO nel ", "no QSOs in ") + (y - 1));
                 s.Children.Add(Pal.Colonne(4, 8,
-                    new Misura("Mese migliore " + y).Imposta(v[best] > 0 ? Fmt.Maiusc(Fmt.Mesi[best]) : "—", Fmt.N(v[best]) + " QSO"),
+                    new Misura(Lingua.L("Mese migliore ", "Best month ") + y).Imposta(v[best] > 0 ? Fmt.Maiusc(Fmt.Mesi[best]) : "—", Fmt.N(v[best]) + " QSO"),
                     cMedia,
-                    new Misura("Giorno record " + y).Imposta(Fmt.N(rec.n), rec.n > 0 ? Fmt.Data(rec.giorno) : ""),
+                    new Misura(Lingua.L("Giorno record ", "Record day ") + y).Imposta(Fmt.N(rec.n), rec.n > 0 ? Fmt.Data(rec.giorno) : ""),
                     cProg));
                 ist.A = v; ist.B = p; ist.Evidenzia = best; ist.Etichette = Fmt.MesiBrevi;
                 ist.LegendaA = y.ToString(); ist.LegendaB = (y - 1).ToString();
-                s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo("QSO per mese" + (BandaScelta != "" ? " · " + Bande.Vista(BandaScelta) : "")), ist } }, new Thickness(12, 10)));
+                s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo(Lingua.L("QSO per mese", "QSOs per month") + (BandaScelta != "" ? " · " + Bande.Vista(BandaScelta) : "")), ist } }, new Thickness(12, 10)));
             }
             else
             {
@@ -201,12 +202,12 @@ namespace YaHisto.UI
                 int ba = Statistiche.IndiceMassimo(tot);
                 var rec = Statistiche.GiornoRecord(l);
                 s.Children.Add(Pal.Colonne(4, 8,
-                    new Misura("Anno migliore").Imposta(anni[ba].ToString(), Fmt.N(tot[ba]) + " QSO"),
+                    new Misura(Lingua.L("Anno migliore", "Best year")).Imposta(anni[ba].ToString(), Fmt.N(tot[ba]) + " QSO"),
                     cMedia,
-                    new Misura("Giorno record").Imposta(Fmt.N(rec.n), rec.n > 0 ? Fmt.Data(rec.giorno) : ""),
-                    new Misura("Totale").Imposta(Fmt.N(l.Count), anni.Count + (anni.Count == 1 ? " anno" : " anni"))));
-                ist.A = tot; ist.Media = null; ist.Evidenzia = ba; ist.Etichette = anni.Select(a => a.ToString()).ToArray(); ist.LegendaA = "QSO per anno";
-                s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo("QSO per anno" + (BandaScelta != "" ? " · " + Bande.Vista(BandaScelta) : "")), ist } }, new Thickness(12, 10)));
+                    new Misura(Lingua.L("Giorno record", "Record day")).Imposta(Fmt.N(rec.n), rec.n > 0 ? Fmt.Data(rec.giorno) : ""),
+                    new Misura(Lingua.L("Totale", "Total")).Imposta(Fmt.N(l.Count), anni.Count + (anni.Count == 1 ? Lingua.L(" anno", " year") : Lingua.L(" anni", " years")))));
+                ist.A = tot; ist.Media = null; ist.Evidenzia = ba; ist.Etichette = anni.Select(a => a.ToString()).ToArray(); ist.LegendaA = Lingua.L("QSO per anno", "QSOs per year");
+                s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo(Lingua.L("QSO per anno", "QSOs per year") + (BandaScelta != "" ? " · " + Bande.Vista(BandaScelta) : "")), ist } }, new Thickness(12, 10)));
             }
             // tabella degli anni con il progressivo
             var righe = new List<string[]>();
@@ -217,7 +218,7 @@ namespace YaHisto.UI
                 righe.Add(new[] { a.ToString(), Fmt.N(t), Fmt.Maiusc(Fmt.Mesi[b]), Fmt.N(v[b]), Fmt.N((long)Math.Round(t / (a == now.Year ? (double)now.Month : 12.0))), Fmt.N(cum) });
             }
             righe.Reverse();
-            s.Children.Add(Pal.Tabella(new[] { "Anno", "QSO", "Mese migliore", "QSO nel mese", "Media al mese", "Progressivo" }, righe, 1));
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Anno", "Year"), "QSO", Lingua.L("Mese migliore", "Best month"), Lingua.L("QSO nel mese", "QSOs in month"), Lingua.L("Media al mese", "Monthly average"), Lingua.L("Progressivo", "Cumulative") }, righe, 1));
             return s;
         }
 
@@ -231,7 +232,7 @@ namespace YaHisto.UI
             var mc = new MappaCalore();
             mc.Imposta(anni, anni.Select(a => pm[a]).ToArray());
             var leg = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
-            leg.Children.Add(Pal.T("poco", 11, null, Pal.Grigio));
+            leg.Children.Add(Pal.T(Lingua.L("poco", "few"), 11, null, Pal.Grigio));
             leg.Children.Add(new Border
             {
                 Width = 120, Height = 8, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center,
@@ -241,10 +242,10 @@ namespace YaHisto.UI
                     GradientStops = { new GradientStop(Color.Parse("#E6EDF5"), 0), new GradientStop(Color.Parse("#1D6FE0"), 0.5), new GradientStop(Color.Parse("#0C2F6B"), 1) }
                 }
             });
-            leg.Children.Add(Pal.T("tanto ·", 11, null, Pal.Grigio));
+            leg.Children.Add(Pal.T(Lingua.L("tanto ·", "many ·"), 11, null, Pal.Grigio));
             leg.Children.Add(new Border { Width = 12, Height = 12, BorderBrush = Pal.Arancio, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(3) });
-            leg.Children.Add(Pal.T("mese migliore dell'anno", 11, null, Pal.Grigio));
-            return Pal.Scheda(new StackPanel { Children = { Titolo("QSO per mese e anno" + (BandaScelta != "" ? " · " + Bande.Vista(BandaScelta) : "")), mc, leg } }, new Thickness(12, 10));
+            leg.Children.Add(Pal.T(Lingua.L("mese migliore dell'anno", "best month of the year"), 11, null, Pal.Grigio));
+            return Pal.Scheda(new StackPanel { Children = { Titolo(Lingua.L("QSO per mese e anno", "QSOs per month and year") + (BandaScelta != "" ? " · " + Bande.Vista(BandaScelta) : "")), mc, leg } }, new Thickness(12, 10));
         }
 
         // ------------------------------------------------------------------ Bande e quadrati
@@ -263,9 +264,9 @@ namespace YaHisto.UI
                 m.Valore.Inlines = new Avalonia.Controls.Documents.InlineCollection
                 {
                     new Avalonia.Controls.Documents.Run(Fmt.N(r.Quadrati)),
-                    new Avalonia.Controls.Documents.Run(" quadrati") { FontSize = 12, FontWeight = FontWeight.Normal, Foreground = Pal.Grigio }
+                    new Avalonia.Controls.Documents.Run(Lingua.L(" quadrati", " squares")) { FontSize = 12, FontWeight = FontWeight.Normal, Foreground = Pal.Grigio }
                 };
-                m.Nota.Text = Fmt.N(r.Qso) + " QSO" + (r.OdxKm >= 0 ? " · ODX " + Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "");
+                m.Nota.Text = Fmt.N(r.Qso) + Lingua.L(" QSO", " QSOs") + (r.OdxKm >= 0 ? " · ODX " + Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "");
                 m.BorderThickness = new Thickness(1, 3, 1, 1); m.BorderBrush = MainWindow.ColoreBanda(r.Banda);
                 carte.Add(m);
             }
@@ -277,10 +278,12 @@ namespace YaHisto.UI
                 Bande.Vista(r.Banda), Fmt.N(r.Qso), Fmt.N(r.Quadrati), Fmt.N(r.NuoviAnno), Fmt.N(r.Campi), r.UltimoNuovo,
                 r.OdxKm >= 0 ? Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "—", r.OdxCall
             }).ToList();
-            tab.Add(new[] { "Totale", Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { "Banda", "QSO", "Quadrati", "Nuovi " + annoNuovi, "Campi", "Ultimo nuovo", "ODX", "ODX con" }, tab, 1));
-            string nota = (y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
-                (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".";
+            tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", "", "" });
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), "QSO", Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1));
+            string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
+                (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
+                (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
+                (A.MioLocatore != "" ? A.MioLocatore : "(enter it in Settings)") + ".");
             s.Children.Add(Pal.T(nota, 11, null, Pal.Grigio));
             return s;
         }
@@ -293,17 +296,17 @@ namespace YaHisto.UI
             var s = new StackPanel { Spacing = 10 };
             if (A.Cty == null)
             {
-                var b = Pal.Pillola("Scarica cty.dat", true);
+                var b = Pal.Pillola(Lingua.L("Scarica cty.dat", "Download cty.dat"), true);
                 var esito = Pal.T("", 12, null, Pal.Grigio);
                 b.Click += async (o, e) =>
                 {
-                    esito.Text = "scaricamento in corso…";
+                    esito.Text = Lingua.L("scaricamento in corso…", "downloading…");
                     string err = await Cty.Scarica();
-                    if (err != null) { esito.Text = "non riuscito: " + err; return; }
+                    if (err != null) { esito.Text = Lingua.L("non riuscito: ", "failed: ") + err; return; }
                     A.CaricaCty(); Ricostruisci();
                 };
                 var sp = new StackPanel { Spacing = 8 };
-                sp.Children.Add(Pal.T("Per paesi e zone serve cty.dat di AD1C (country-files.com). Non l'ho trovato né nella cartella data né in quella di WSJT-X.", 13));
+                sp.Children.Add(Pal.T(Lingua.L("Per paesi e zone serve cty.dat di AD1C (country-files.com). Non l'ho trovato né nella cartella data né in quella di WSJT-X.", "Countries and zones need AD1C's cty.dat (country-files.com). It wasn't found in the data folder or in the WSJT-X folder."), 13));
                 var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 }; r.Children.Add(b); r.Children.Add(esito);
                 sp.Children.Add(r);
                 s.Children.Add(Pal.Scheda(sp, new Thickness(14)));
@@ -313,25 +316,25 @@ namespace YaHisto.UI
             var p = Statistiche.CalcolaMarathon(A.Tutti, y - 1, now);
             int meseCorr = y == now.Year ? now.Month - 1 : 11;
             s.Children.Add(Pal.Colonne(3, 8,
-                new Misura("Paesi").Imposta(m.Paesi.Count.ToString(), m.NuoviPaesiMese[meseCorr] > 0 ? "+" + m.NuoviPaesiMese[meseCorr] + " a " + Fmt.Mesi[meseCorr] : "nessuno nuovo a " + Fmt.Mesi[meseCorr]),
-                new Misura("Zone CQ").Imposta(m.Zone.Count.ToString(), "di 40"),
-                new Misura("Punteggio " + y).Accesa().Imposta((m.Punteggio).ToString(), (y - 1) + ": " + p.Punteggio)));
+                new Misura(Lingua.L("Paesi", "Countries")).Imposta(m.Paesi.Count.ToString(), m.NuoviPaesiMese[meseCorr] > 0 ? "+" + m.NuoviPaesiMese[meseCorr] + Lingua.L(" a ", " in ") + Fmt.Mesi[meseCorr] : Lingua.L("nessuno nuovo a ", "none new in ") + Fmt.Mesi[meseCorr]),
+                new Misura(Lingua.L("Zone CQ", "CQ zones")).Imposta(m.Zone.Count.ToString(), Lingua.L("di 40", "of 40")),
+                new Misura(Lingua.L("Punteggio ", "Score ") + y).Accesa().Imposta((m.Punteggio).ToString(), (y - 1) + ": " + p.Punteggio)));
             int max = Math.Max(10, (int)Disegno.ScalaBella(Math.Max(m.Punteggio, p.Punteggio) * 1.1));
             var barre = new BarreMarathon { Valori = m.Progressivo, Fino = m.MesiValidi, Massimo = max };
-            s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo("Punteggio progressivo nel " + y + " (paesi + zone, tutte le bande)"), barre } }, new Thickness(12, 10)));
+            s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo(Lingua.L("Punteggio progressivo nel " + y + " (paesi + zone, tutte le bande)", y + " score month by month (countries + zones, all bands)")), barre } }, new Thickness(12, 10)));
             if (m.ZoneStimate > 0)
-                s.Children.Add(Pal.T("▲ " + m.ZoneStimate + (m.ZoneStimate == 1 ? " zona ricavata" : " zone ricavate") + " dal locatore (paesi su più zone: W, VE, VK, UA9, BY): da verificare", 12, null, Pal.Arancio));
+                s.Children.Add(Pal.T("▲ " + m.ZoneStimate + Lingua.L((m.ZoneStimate == 1 ? " zona ricavata" : " zone ricavate") + " dal locatore (paesi su più zone: W, VE, VK, UA9, BY): da verificare", (m.ZoneStimate == 1 ? " zone" : " zones") + " estimated from the locator (multi-zone countries: W, VE, VK, UA9, BY): please check"), 12, null, Pal.Arancio));
             if (m.Sconosciuti > 0)
-                s.Children.Add(Pal.T("▲ " + m.Sconosciuti + " nominativi non trovati in cty.dat (non contati)", 12, null, Pal.Arancio));
+                s.Children.Add(Pal.T("▲ " + m.Sconosciuti + Lingua.L(" nominativi non trovati in cty.dat (non contati)", " callsigns not found in cty.dat (not counted)"), 12, null, Pal.Arancio));
             var fatte = new HashSet<int>(m.Zone.Select(z => z.zona));
             var mancano = Enumerable.Range(1, 40).Where(z => !fatte.Contains(z)).ToList();
             s.Children.Add(Pal.Scheda(new StackPanel
             {
                 Children =
                 {
-                    Titolo("Zone CQ"),
-                    Pal.T("Fatte: " + (fatte.Count > 0 ? string.Join(" ", fatte.OrderBy(z => z)) : "—"), 12),
-                    new TextBlock { Text = "Mancano: " + (mancano.Count > 0 ? string.Join(" ", mancano) : "nessuna"), FontSize = 12, Foreground = Pal.Grigio, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }
+                    Titolo(Lingua.L("Zone CQ", "CQ zones")),
+                    Pal.T(Lingua.L("Fatte: ", "Worked: ") + (fatte.Count > 0 ? string.Join(" ", fatte.OrderBy(z => z)) : "—"), 12),
+                    new TextBlock { Text = Lingua.L("Mancano: ", "Missing: ") + (mancano.Count > 0 ? string.Join(" ", mancano) : Lingua.L("nessuna", "none")), FontSize = 12, Foreground = Pal.Grigio, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }
                 }
             }, new Thickness(12, 10)));
             var righe = m.Paesi.Select(x => new[]
@@ -341,13 +344,15 @@ namespace YaHisto.UI
             }).ToList();
             if (righe.Count > 0)
             {
-                s.Children.Add(Titolo("Paesi del " + y + " in ordine di arrivo (* = zona stimata)"));
-                s.Children.Add(Pal.Tabella(new[] { "Paese", "Prefisso", "Zona", "Primo QSO", "Nominativo", "Banda" }, righe, 2));
+                s.Children.Add(Titolo(Lingua.L("Paesi del " + y + " in ordine di arrivo (* = zona stimata)", y + " countries in order worked (* = estimated zone)")));
+                s.Children.Add(Pal.Tabella(new[] { Lingua.L("Paese", "Country"), Lingua.L("Prefisso", "Prefix"), Lingua.L("Zona", "Zone"), "Primo QSO", Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band") }, righe, 2));
             }
             s.Children.Add(new TextBlock
             {
-                Text = "Elenco dei paesi da cty.dat: entità DXCC più quelle segnate con * (IG9, IT9, GM/s, JW/b, TA1, 4U1V), che il DX Marathon conta a parte. " +
+                Text = Lingua.L("Elenco dei paesi da cty.dat: entità DXCC più quelle segnate con * (IG9, IT9, GM/s, JW/b, TA1, 4U1V), che il DX Marathon conta a parte. " +
                        "Controlla sempre le regole in vigore del CQ DX Marathon prima di inviare il punteggio.",
+                       "Country list from cty.dat: DXCC entities plus those marked with * (IG9, IT9, GM/s, JW/b, TA1, 4U1V), which the DX Marathon counts separately. " +
+                       "Always check the current CQ DX Marathon rules before submitting a score."),
                 FontSize = 11, Foreground = Pal.Grigio, TextWrapping = TextWrapping.Wrap
             });
             return s;
@@ -360,8 +365,8 @@ namespace YaHisto.UI
             {
                 var f = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                 {
-                    Title = "Esporta le statistiche",
-                    SuggestedFileName = "YA-HISTO-statistiche-" + A.Adesso().ToString("yyyyMMdd") + ".csv",
+                    Title = Lingua.L("Esporta le statistiche", "Export statistics"),
+                    SuggestedFileName = Lingua.L("YA-HISTO-statistiche-", "YA-HISTO-statistics-") + A.Adesso().ToString("yyyyMMdd") + ".csv",
                     DefaultExtension = "csv",
                     FileTypeChoices = new[] { new FilePickerFileType("CSV") { Patterns = new[] { "*.csv" } } }
                 });
@@ -370,9 +375,9 @@ namespace YaHisto.UI
                 using (var st = await f.OpenWriteAsync())
                 using (var w = new StreamWriter(st, new UTF8Encoding(true)))
                     await w.WriteAsync(testo);
-                statoSx.Text = "Esportato: " + f.Name;
+                statoSx.Text = Lingua.L("Esportato: ", "Exported: ") + f.Name;
             }
-            catch (Exception ex) { statoSx.Text = "Esportazione non riuscita: " + ex.Message; }
+            catch (Exception ex) { statoSx.Text = Lingua.L("Esportazione non riuscita: ", "Export failed: ") + ex.Message; }
         }
 
         public string Csv()
@@ -380,13 +385,13 @@ namespace YaHisto.UI
             var sb = new StringBuilder();
             var l = Filtrati();
             var pm = Statistiche.PerMese(l);
-            sb.AppendLine("QSO per mese" + (BandaScelta != "" ? " (" + Bande.Vista(BandaScelta) + ")" : ""));
-            sb.AppendLine("Anno;" + string.Join(";", Fmt.MesiBrevi) + ";Totale");
+            sb.AppendLine(Lingua.L("QSO per mese", "QSOs per month") + (BandaScelta != "" ? " (" + Bande.Vista(BandaScelta) + ")" : ""));
+            sb.AppendLine(Lingua.L("Anno;", "Year;") + string.Join(";", Fmt.MesiBrevi) + Lingua.L(";Totale", ";Total"));
             foreach (int a in pm.Keys.OrderBy(x => x)) sb.AppendLine(a + ";" + string.Join(";", pm[a]) + ";" + pm[a].Sum());
             sb.AppendLine();
             int y = AnnoScelto;
-            sb.AppendLine("Bande e quadrati (" + (y > 0 ? y.ToString() : "tutti gli anni") + ")");
-            sb.AppendLine("Banda;QSO;Quadrati;Nuovi;Campi;Ultimo nuovo;ODX km;Nominativo ODX");
+            sb.AppendLine(Lingua.L("Bande e quadrati (", "Bands and squares (") + (y > 0 ? y.ToString() : Lingua.L("tutti gli anni", "all years")) + ")");
+            sb.AppendLine(Lingua.L("Banda;QSO;Quadrati;Nuovi;Campi;Ultimo nuovo;ODX km;Nominativo ODX", "Band;QSOs;Squares;New;Fields;Last new;ODX km;ODX callsign"));
             foreach (var r in Statistiche.Bande(A.Tutti, y, A.MioLocatore))
                 sb.AppendLine(Bande.Vista(r.Banda) + ";" + r.Qso + ";" + r.Quadrati + ";" + r.NuoviAnno + ";" + r.Campi + ";" + r.UltimoNuovo + ";" + (r.OdxKm >= 0 ? Math.Round(r.OdxKm).ToString() : "") + ";" + r.OdxCall);
             if (A.Cty != null)
@@ -394,9 +399,9 @@ namespace YaHisto.UI
                 int ym = y > 0 ? y : A.Adesso().Year;
                 var m = Statistiche.CalcolaMarathon(A.Tutti, ym, A.Adesso());
                 sb.AppendLine();
-                sb.AppendLine("DX Marathon " + ym + ";paesi " + m.Paesi.Count + ";zone " + m.Zone.Count + ";punteggio " + m.Punteggio);
-                sb.AppendLine("Paese;Prefisso;Zona;Primo QSO;Nominativo;Banda");
-                foreach (var x in m.Paesi) sb.AppendLine(x.paese.Nome + ";" + x.paese.Prefisso + ";" + x.primo.Zona + (x.primo.ZonaStimata ? " (stimata)" : "") + ";" + x.primo.Utc.ToString("yyyy-MM-dd HH:mm") + ";" + x.primo.Call + ";" + Bande.Vista(x.primo.Band));
+                sb.AppendLine("DX Marathon " + ym + Lingua.L(";paesi ", ";countries ") + m.Paesi.Count + Lingua.L(";zone ", ";zones ") + m.Zone.Count + Lingua.L(";punteggio ", ";score ") + m.Punteggio);
+                sb.AppendLine(Lingua.L("Paese;Prefisso;Zona;Primo QSO;Nominativo;Banda", "Country;Prefix;Zone;First QSO;Callsign;Band"));
+                foreach (var x in m.Paesi) sb.AppendLine(x.paese.Nome + ";" + x.paese.Prefisso + ";" + x.primo.Zona + (x.primo.ZonaStimata ? Lingua.L(" (stimata)", " (estimated)") : "") + ";" + x.primo.Utc.ToString("yyyy-MM-dd HH:mm") + ";" + x.primo.Call + ";" + Bande.Vista(x.primo.Band));
             }
             return sb.ToString();
         }

@@ -35,6 +35,9 @@ namespace YaHisto
             Console.WriteLine("YA-HISTO " + AppPaths.Versione + " - autotest");
             try
             {
+                // prove ripetibili: giornata da mezzanotte UTC (la giornata di lavoro si prova piu' sotto)
+                Giornata.Zona = TimeZoneInfo.Utc; Giornata.Ora = 0;
+                bool itPrima = Lingua.It; Lingua.It = true;
                 var l = Prova.Genera();
                 Info("log di prova: " + l.Count + " QSO");
                 string adi = Path.Combine(AppPaths.DataDir, "prova.adi");
@@ -131,6 +134,33 @@ namespace YaHisto
                     Ok(m.Progressivo[11] == m.Punteggio, "progressivo di dicembre = punteggio");
                 }
                 else Info("cty.dat assente: prove di paesi e zone saltate");
+
+                // giornata di lavoro dalle 07:00 ora italiana (richiesta di IC8TEM)
+                TimeZoneInfo roma = null;
+                foreach (string id in new[] { "Europe/Rome", "W. Europe Standard Time" }) { try { roma = TimeZoneInfo.FindSystemTimeZoneById(id); break; } catch { } }
+                if (roma != null)
+                {
+                    Giornata.Zona = roma; Giornata.Ora = 7;
+                    Func<int, int, int, int, int, DateTime> U = (y, mo, d, h, mi) => new DateTime(y, mo, d, h, mi, 0, DateTimeKind.Utc);
+                    Ok(Giornata.Inizio(U(2026, 12, 15, 0, 30)) == U(2026, 12, 14, 6, 0), "01:30 locali del 15/12 -> giornata iniziata il 14/12 alle 07:00 (06:00 UTC)");
+                    Ok(Giornata.Inizio(U(2026, 12, 14, 5, 30)) == U(2026, 12, 13, 6, 0), "06:30 locali -> giornata del giorno prima");
+                    Ok(Giornata.Inizio(U(2026, 7, 1, 5, 30)) == U(2026, 7, 1, 5, 0), "ora legale: 07:30 locali -> inizio alle 05:00 UTC");
+                    Ok(Giornata.Inizio(U(2026, 3, 29, 4, 0)) == U(2026, 3, 28, 6, 0), "notte del cambio d'ora: giornata del 28/3");
+                    var lg = new List<Qso>();
+                    foreach (var t in new[] { U(2026, 12, 14, 5, 50), U(2026, 12, 14, 6, 30), U(2026, 12, 14, 22, 0), U(2026, 12, 15, 1, 30) })
+                        lg.Add(new Qso { Utc = t, Call = "IK7IMK", Band = "2m" });
+                    var og = Statistiche.CalcolaOggi(lg, U(2026, 12, 15, 2, 0));
+                    Ok(og.Qso == 3, "giornata di lavoro 07:00-06:59: 3 QSO (06:50 locali escluso, 02:30 locali incluso): " + og.Qso);
+                    Ok(Giornata.Di(U(2026, 12, 15, 1, 30)) == new DateTime(2026, 12, 14), "QSO delle 02:30 locali appartiene alla giornata del 14/12");
+                }
+                else Info("fuso Europe/Rome non disponibile: prove della giornata di lavoro saltate");
+
+                // lingue
+                Lingua.Imposta("en");
+                Ok(Fmt.N(8904) == "8,904" && Fmt.Mesi[0] == "January" && Fmt.D1(11.4) == "11.4", "inglese: 8,904 · January · 11.4");
+                Lingua.Imposta("it");
+                Ok(Fmt.N(8904) == "8.904" && Fmt.Mesi[0] == "gennaio" && Fmt.D1(11.4) == "11,4", "italiano: 8.904 · gennaio · 11,4");
+                Lingua.It = itPrima;
             }
             catch (Exception ex) { Ok(false, "eccezione: " + ex); }
             log.AppendLine(errori == 0 ? "ESITO: tutto bene" : "ESITO: " + errori + " errori");
@@ -157,6 +187,7 @@ namespace YaHisto
             AppPaths.DataDir = Path.Combine(dir, "data");
             var imp = Impostazioni.Carica();
             imp.Set("locatore", "JN70CN");
+            Giornata.Ora = 7;
             string adi = Path.Combine(AppPaths.DataDir, "wsjtx_log.adi");
             var l = Prova.Genera();
             Prova.Scrivi(adi, l, l.Count);
@@ -179,7 +210,7 @@ namespace YaHisto
                     {
                         st.Scheda = i;
                         await Task.Delay(900);
-                        Foto(st, Path.Combine(dir, "0" + (i + 2) + "-" + StatsWindow.NomiSchede[i].ToLowerInvariant().Replace(' ', '-') + ".png"));
+                        Foto(st, Path.Combine(dir, "0" + (i + 2) + "-" + StatsWindow.NomiFile[i] + (Lingua.It ? "" : "-en") + ".png"));
                     }
                     File.WriteAllText(Path.Combine(dir, "statistiche.csv"), st.Csv());
                     st.Close();

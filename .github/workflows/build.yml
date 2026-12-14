@@ -43,12 +43,19 @@ jobs:
       - name: Autotest
         run: |
           DLL=$(ls bin/Release/net8.0*/YA-HISTO.dll | head -1)
-          timeout 300 dotnet "$DLL" --autotest /tmp/at
+          timeout 300 dotnet "$DLL" --autotest /tmp/at --lingua it
+          echo "--- riga di comando"
+          dotnet "$DLL" --say-qso-year --adif /tmp/at/data/prova.adi | tee /tmp/at/riga.txt
+          grep -Eq '^[0-9]+$' /tmp/at/riga.txt
+          dotnet "$DLL" --say-all --json --day-start 07:00 --adif /tmp/at/data/prova.adi | tee -a /tmp/at/riga.txt
+          dotnet "$DLL" --help --lang en | tee -a /tmp/at/riga.txt
       - name: Immagini delle finestre (Xvfb)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb >/dev/null
           DLL=$(ls bin/Release/net8.0*/YA-HISTO.dll | head -1)
-          timeout 300 xvfb-run -a -s "-screen 0 1600x1400x24" dotnet "$DLL" --schermate /tmp/sch
+          timeout 300 xvfb-run -a -s "-screen 0 1600x1400x24" dotnet "$DLL" --schermate /tmp/sch --lingua it
+          timeout 300 xvfb-run -a -s "-screen 0 1600x1400x24" dotnet "$DLL" --schermate /tmp/sch-en --lingua en
+          cp /tmp/sch-en/*.png /tmp/sch/ 2>/dev/null || true
           ls -l /tmp/sch; if [ -f /tmp/sch/errore.txt ]; then cat /tmp/sch/errore.txt; exit 1; fi
       - name: Immagini sul ramo schermate (per controllarle senza scaricare gli artifact)
         if: always()
@@ -56,7 +63,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/br && cd /tmp/br && git init -q --object-format=sha256 -b schermate
-          cp /tmp/sch/*.png /tmp/sch/*.csv /tmp/at/autotest.txt . 2>/dev/null || true
+          cp /tmp/sch/*.png /tmp/sch/*.csv /tmp/at/autotest.txt /tmp/at/riga.txt . 2>/dev/null || true
           git add -A && git -c user.name="YA-HISTO CI" -c user.email="ci@users.noreply.github.com" commit -qm "schermate di $GITHUB_SHA"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" schermate
       - uses: actions/upload-artifact@v4

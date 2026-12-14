@@ -1,12 +1,11 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
-**Prima versione (0.1.0)**:
-- **Finestrina sempre aggiornata**: legge solo i QSO aggiunti in coda a `wsjtx_log.adi` (e agli altri file scelti); QSO di oggi con l'andamento delle ultime 12 ore, rate degli ultimi 60 minuti e picco del giorno, media sulle ore operate, mese e anno, ultimo QSO con banda, locatore, modo e distanza.
-- **Mesi e anni**: istogramma dell'anno con l'anno prima e la media di ogni mese su tutti gli anni; mese migliore dell'anno e in media, giorno record, progressivo sull'anno prima alla stessa data; tabella degli anni.
-- **Mappa di calore** mesi × anni con il mese migliore di ogni anno.
-- **Bande e quadrati**: QSO, quadrati, campi, quadrati nuovi dell'anno, ultimo nuovo e ODX per banda.
-- **DX Marathon**: paesi (cty.dat di AD1C) + zone CQ dell'anno, punteggio progressivo mese per mese, zone mancanti, elenco dei paesi in ordine di arrivo. Le zone dei paesi su più zone (W, VE, VK, UA9, BY) si stimano dal locatore e sono segnate.
-- Filtri per anno e banda, esportazione CSV, più file insieme senza doppioni, ricerca automatica dei log di WSJT-X e JTDX.
+**Novità della 0.2.0** / *What's new*:
+- **Giornata di lavoro**: la giornata comincia all'ora scelta in ora locale (predefinita 07:00), così chi opera dalle 7 fino alle 2 di notte ha tutti i QSO nella stessa giornata. Valgono per la giornata di lavoro i QSO di oggi, il picco, il tempo in aria e il giorno record; mesi e anni restano solari. Idea di IC8TEM. *Work day starting at a chosen local hour.*
+- **Italiano e inglese**: lingua automatica dal sistema, oppure scelta nelle Impostazioni o con `--lingua it|en`. Idea di IU5HIU Simona. *Italian and English.*
+- **Riga di comando per script** (idea di IU5HIU Simona): `--say-qso-wrk-day`, `--say-qso-hour`, `--say-qso-month`, `--say-qso-year`, `--say-qso-total`, `--say-all`, `--json`, con `--adif <file>` e `--day-start <ora>`; stampano i numeri e chiudono senza aprire la finestra. `--help` per l'elenco. *Command line output for scripts.*
+
+**Dalla 0.1.0**: finestrina con QSO della giornata, rate 60 min, media sulle ore operate, mese, anno e ultimo QSO; statistiche per mesi e anni, mappa di calore, bande e quadrati, DX Marathon con cty.dat; filtri per anno e banda, CSV, più file ADIF senza doppioni.
 
 **Download**
 

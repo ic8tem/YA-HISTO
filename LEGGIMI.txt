@@ -13,7 +13,18 @@ DATI
 Impostazioni e cty.dat stanno nella cartella "data" accanto al programma (su Mac accanto a YA-HISTO.app).
 cty.dat (paesi e zone, di AD1C - www.country-files.com) si prende da data, da WSJT-X o si scarica.
 
+GIORNATA DI LAVORO
+"QSO oggi" conta dalla ora scelta nelle Impostazioni (ora locale, predefinita 07:00) fino a un minuto prima
+della stessa ora del giorno dopo. Mesi e anni restano solari (UTC), come nel log.
+
 RIGA DI COMANDO
+  --say-qso-wrk-day       QSO della giornata di lavoro
+  --say-qso-hour          QSO degli ultimi 60 minuti
+  --say-qso-month / --say-qso-year / --say-qso-total
+  --say-all               tutti i valori su una riga
+  --json                  tutti i valori in JSON
+     con --adif <file> e --day-start <ora>
+  --lingua it|en          lingua
   --version               versione
   --autotest <cartella>   prova del motore senza finestra
   --schermate <cartella>  immagini delle finestre con dati di prova
