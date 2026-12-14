@@ -70,7 +70,7 @@ namespace YaHisto
             var fino = Adesso.Date;
             for (var d = new DateTime(2019, 3, 1); d < fino; d = d.AddDays(1))
             {
-                double crescita = 0.45 + (d.Year - 2019) * 0.12;
+                double crescita = 0.25 + (d.Year - 2019) * 0.07;
                 double media = Stagione[d.Month - 1] * crescita * 12 / 30.0;
                 int n = (int)Math.Max(0, Math.Round(media * (0.2 + rnd.NextDouble() * 1.6) * (rnd.NextDouble() < 0.18 ? 0 : 1.2)));
                 if (d == new DateTime(2026, 8, 13)) n = 412;

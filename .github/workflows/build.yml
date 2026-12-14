@@ -50,6 +50,15 @@ jobs:
           DLL=$(ls bin/Release/net8.0*/YA-HISTO.dll | head -1)
           timeout 300 xvfb-run -a -s "-screen 0 1600x1400x24" dotnet "$DLL" --schermate /tmp/sch
           ls -l /tmp/sch; if [ -f /tmp/sch/errore.txt ]; then cat /tmp/sch/errore.txt; exit 1; fi
+      - name: Immagini sul ramo schermate (per controllarle senza scaricare gli artifact)
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/br && cd /tmp/br && git init -q --object-format=sha256 -b schermate
+          cp /tmp/sch/*.png /tmp/sch/*.csv /tmp/at/autotest.txt . 2>/dev/null || true
+          git add -A && git -c user.name="YA-HISTO CI" -c user.email="ci@users.noreply.github.com" commit -qm "schermate di $GITHUB_SHA"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" schermate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
