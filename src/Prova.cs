@@ -115,7 +115,7 @@ namespace YaHisto
             {
                 sb = new StringBuilder();
                 foreach (char c in x.m) sb.Append(c == '#' ? (char)('0' + rnd.Next(1, 10)) : c == '@' ? (char)('A' + rnd.Next(26)) : c);
-            } while (x.m.Contains("#") && Array.Exists(aParte, p => sb.ToString().StartsWith(p)));
+            } while (x.m.Contains("#") && (Array.Exists(aParte, p => sb.ToString().StartsWith(p)) || (sb.ToString().StartsWith("LU") && sb.Length > 3 && sb[3] == 'Z')));   // LU#Z: Antartide argentina
             string mode = b0 == "2m" && rnd.NextDouble() < 0.12 ? "MSK144" : b0 == "70cm" && rnd.NextDouble() < 0.3 ? "Q65" : rnd.NextDouble() < 0.07 ? "CW" : rnd.NextDouble() < 0.15 ? "FT4" : "FT8";
             double f = b0 == "2m" ? 144.174 : b0 == "6m" ? 50.313 : b0 == "70cm" ? 432.174 : 70.154;
             return new R { T = t, Call = sb.ToString(), Grid = x.g[rnd.Next(x.g.Length)], Band = b0, Mode = mode, F = f };
