@@ -114,6 +114,14 @@ jobs:
           (cd pub && zip -qr -y "../dist/$Z" YA-HISTO)
           (cd dist && shasum -a 256 "$Z" | awk -v n="$Z" '{print $1"  "n}' > "$Z.sha256")
           ls -l dist
+      # .dmg costruito qui, sulla stessa macchina Mac: il job separato restava in coda e GitHub lo annullava dopo 15 minuti
+      - name: .dmg (Mac)
+        if: startsWith(matrix.rid, 'osx-')
+        shell: bash
+        run: |
+          n=$([ "${{ matrix.rid }}" = osx-arm64 ] && echo mac-apple-silicon || echo mac-intel)
+          bash installer/macos/dmg.sh "$PWD/pub/YA-HISTO" "$VER" "$n" "$PWD/dist"
+          (cd dist && for f in *.dmg *-app.zip; do shasum -a 256 "$f" > "$f.sha256"; done; ls -l)
       - name: Autotest del pacchetto
         if: matrix.rid == 'linux-x64'
         run: timeout 300 ./pub/YA-HISTO/YA-HISTO --autotest /tmp/at
@@ -224,37 +232,9 @@ jobs:
           name: installatori-linux-${{ matrix.gruppo }}
           path: dist/*
 
-  installatori-mac:
-    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release' || github.event_name == 'workflow_dispatch'
-    needs: [ pacchetti ]
-    runs-on: macos-latest
-    steps:
-      # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
-      - name: Sorgenti
-        shell: bash
-        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
-      - uses: actions/download-artifact@v4
-        with:
-          path: zip
-          pattern: osx-*
-          merge-multiple: true
-      - name: .dmg
-        run: |
-          VER=$(tr -d ' \r\n' < VERSION)
-          for t in "osx-arm64 mac-apple-silicon" "osx-x64 mac-intel"; do
-            set -- $t
-            rm -rf x && mkdir x && ditto -x -k "zip/YA-HISTO-$VER-$1.zip" x
-            bash installer/macos/dmg.sh "$PWD/x/YA-HISTO" "$VER" "$2" "$PWD/dist"
-          done
-          (cd dist && for f in *.dmg *-app.zip; do shasum -a 256 "$f" > "$f.sha256"; done; ls -l)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: installatori-mac
-          path: dist/*
-
   release:
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release'
-    needs: [ pacchetti, installatori-windows, installatori-linux, installatori-mac ]
+    needs: [ pacchetti, installatori-windows, installatori-linux ]
     runs-on: ubuntu-latest
     steps:
       # il repository e' in formato SHA-256: actions/checkout non lo scarica, si clona a mano
