@@ -162,7 +162,7 @@ namespace YaHisto.UI
 
         public void RicostruisciEtichette()
         {
-            oggiEt.Text = Lingua.L("QSO oggi (dalle " + Giornata.Dalle + ")", "QSOs today (since " + Giornata.Dalle + ")");
+            oggiEt.Text = Orizzontale ? Lingua.L("Oggi (dalle " + Giornata.Dalle + ")", "Today (since " + Giornata.Dalle + ")") : Lingua.L("QSO oggi (dalle " + Giornata.Dalle + ")", "QSOs today (since " + Giornata.Dalle + ")");
             versioneVista = -1;
         }
 
@@ -208,7 +208,7 @@ namespace YaHisto.UI
             int min = (int)Math.Round(o.MinutiInAria);
             media.Imposta(o.Qso > 0 ? Fmt.D1(o.Media) : "—", o.Qso > 0 ? (min / 60) + " h " + (min % 60).ToString("00") + Lingua.L(" min in aria", " min on air") : Lingua.L("nessun QSO oggi", "no QSOs today"));
             mese.Etichetta.Text = o.NomeMese;
-            string conf = o.MesePrecStessiGiorni > 0 ? Fmt.Perc((o.Mese - o.MesePrecStessiGiorni) * 100.0 / o.MesePrecStessiGiorni) + Lingua.L(" su ", " vs ") + o.NomeMesePrec : o.NomeMesePrec + ": " + Fmt.N(o.MesePrecTotale);
+            string conf = o.MesePrecStessiGiorni > 0 ? Fmt.Perc((o.Mese - o.MesePrecStessiGiorni) * 100.0 / o.MesePrecStessiGiorni) + Lingua.L(" su ", " vs ") + (Orizzontale ? o.NomeMesePrec.Substring(0, Math.Min(3, o.NomeMesePrec.Length)) : o.NomeMesePrec) : o.NomeMesePrec + ": " + Fmt.N(o.MesePrecTotale);
             mese.Imposta(Fmt.N(o.Mese), conf);
             anno.Etichetta.Text = Lingua.L("Anno ", "Year ") + o.AnnoNum;
             anno.Imposta(Fmt.N(o.Anno), o.PrimoAnno > 0 ? Lingua.L("dal ", "since ") + o.PrimoAnno + ": " + Fmt.N(o.Totale) : "");
