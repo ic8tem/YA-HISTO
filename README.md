@@ -22,7 +22,7 @@ e l'elenco completo è in `SHA256SUMS.txt`.
 *QSO counter and ADIF statistics (WSJT-X log): QSO/hour, months and years, bands and grid squares, CQ DX Marathon.*
 
 ## Grazie
-- IU5HIU Simona: versione inglese, parametri per script, striscia orizzontale, controllo dei locatori
+- IU5HIU Simona: versione inglese, parametri per script, striscia orizzontale, controllo dei locatori, distanza media per banda, dati provvisori dell'anno in corso
 
 ## Riconoscimenti
 - cty.dat di Jim Reisert AD1C ([country-files.com](https://www.country-files.com))

@@ -1,6 +1,10 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
-**Novità della 0.3.0** / *What's new*:
+**Novità della 0.4.0** / *What's new* (idee di IU5HIU Simona):
+- **Distanza media per banda**: nuova colonna nella scheda Bande (solo QSO con locatore valido); passando il mouse si vede anche la mediana, che risente meno dei pochi QSO DX. Anche nelle schede colorate e nel CSV. *Average (and median) distance per band.*
+- **Dati provvisori dell'anno in corso tra parentesi**: mese migliore, giorno record, anno migliore, mese migliore in media se è il mese in corso; nella tabella degli anni "2026 (in corso)", nella mappa di calore il bordo del mese migliore dell'anno in corso è tratteggiato. *Records of the current year shown as provisional.*
+
+**Dalla 0.3.0**:
 - **Locatori sbagliati scartati**: se il locatore nel log è incompatibile con il nominativo (troppo lontano dal paese indicato da cty.dat, oppure RR73 finito nel log al posto del locatore), il QSO conta lo stesso ma il locatore non entra in quadrati, ODX e stima delle zone. Nella scheda Bande c'è l'elenco dei QSO da correggere. Idea di IU5HIU Simona (IK2JUG in AK92 dava un ODX di 13.719 km in 2 m). *Locators incompatible with the callsign are discarded.*
 - **Finestrina orizzontale**: con la pillola ⇆ in testata (o nelle Impostazioni) la finestrina diventa una striscia bassa da mettere sopra o sotto lo schermo; ⇅ la riporta verticale. Idea di IU5HIU Simona. *Horizontal strip layout.*
 

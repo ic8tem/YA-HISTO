@@ -74,7 +74,7 @@ namespace YaHisto.UI
         }
 
         /// <summary>Tabella in stile Excel come in YA-NEC: griglia #D4D4D4, intestazione azzurrina.</summary>
-        public static Grid Tabella(string[] testa, System.Collections.Generic.IList<string[]> righe, int colonneSinistra = 1)
+        public static Grid Tabella(string[] testa, System.Collections.Generic.IList<string[]> righe, int colonneSinistra = 1, System.Collections.Generic.IList<string[]> suggerimenti = null)
         {
             var g = new Grid();
             for (int c = 0; c < testa.Length; c++) g.ColumnDefinitions.Add(new ColumnDefinition(c == 0 ? 1.3 : 1, GridUnitType.Star));
@@ -93,6 +93,8 @@ namespace YaHisto.UI
                         Background = r == 0 ? TestaTab : Bianco, BorderBrush = Griglia, Padding = new Thickness(7, 4),
                         BorderThickness = new Thickness(c == 0 ? 1 : 0, r == 0 ? 1 : 0, 1, 1), Child = t
                     };
+                    if (r > 0 && suggerimenti != null && r - 1 < suggerimenti.Count && suggerimenti[r - 1] != null && c < suggerimenti[r - 1].Length && !string.IsNullOrEmpty(suggerimenti[r - 1][c]))
+                        ToolTip.SetTip(b, suggerimenti[r - 1][c]);
                     Grid.SetRow(b, r); Grid.SetColumn(b, c); g.Children.Add(b);
                 }
             return g;

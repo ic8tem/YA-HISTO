@@ -21,7 +21,9 @@ namespace YaHisto
         public string Banda;
         public int Qso, Quadrati, NuoviAnno, Campi;
         public string UltimoNuovo = "—";
-        public double OdxKm = -1;
+        public double OdxKm = -1, MediaKm = -1, MedianaKm = -1;
+        public int ConDistanza;
+        public readonly List<double> Distanze = new List<double>();
         public string OdxCall = "";
     }
 
@@ -199,12 +201,22 @@ namespace YaHisto
                 string da = q.MyGrid != "" ? q.MyGrid : mio;
                 double km = Locatore.DistanzaKm(da, q.GridOk);
                 if (km > r.OdxKm) { r.OdxKm = km; r.OdxCall = q.Call; }
+                if (km >= 0) r.Distanze.Add(km);
             }
             int annoNuovi = anno > 0 ? anno : DateTime.UtcNow.Year;
             foreach (var r in righe.Values)
             {
                 r.Quadrati = quadrati[r.Banda].Count;
                 r.Campi = campi[r.Banda].Count;
+                // distanza media e mediana per banda (idea di IU5HIU Simona), solo QSO con locatore valido
+                r.ConDistanza = r.Distanze.Count;
+                if (r.Distanze.Count > 0)
+                {
+                    r.MediaKm = r.Distanze.Average();
+                    r.Distanze.Sort();
+                    int n = r.Distanze.Count;
+                    r.MedianaKm = n % 2 == 1 ? r.Distanze[n / 2] : (r.Distanze[n / 2 - 1] + r.Distanze[n / 2]) / 2;
+                }
                 DateTime ultimo = DateTime.MinValue; string uq = "";
                 foreach (var kv in primoQuadrato)
                 {

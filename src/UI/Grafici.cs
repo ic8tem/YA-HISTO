@@ -144,6 +144,7 @@ namespace YaHisto.UI
     {
         public int[] Anni = new int[0];
         public int[][] Valori = new int[0][];
+        public int AnnoInCorso;
         const double Riga = 24, Testa = 20, Sx = 44;
 
         public void Imposta(int[] anni, int[][] v) { Anni = anni; Valori = v; Height = Testa + Riga * anni.Length + 2; InvalidateVisual(); }
@@ -173,7 +174,7 @@ namespace YaHisto.UI
                     Color c = t < 0.5 ? Disegno.Mescola(c0, c1, t * 2) : Disegno.Mescola(c1, c2, (t - 0.5) * 2);
                     var rect = new Rect(Sx + m * cw + 1, y + 1, cw - 2, Riga - 2);
                     ctx.DrawRectangle(v == 0 ? Pal.B("#F5F6F8") : new SolidColorBrush(c), null, rect, 3, 3);
-                    if (v > 0 && m == best) ctx.DrawRectangle(null, new Pen(Pal.Arancio, 2), rect.Deflate(1), 3, 3);
+                    if (v > 0 && m == best) ctx.DrawRectangle(null, Anni[r] == AnnoInCorso ? new Pen(Pal.Arancio, 2, new DashStyle(new double[] { 2, 1.5 }, 0)) : new Pen(Pal.Arancio, 2), rect.Deflate(1), 3, 3);   // tratteggiato: anno in corso
                     if (v > 0)
                     {
                         var tv = Disegno.Testo(Fmt.N(v), 10, t < 0.35 ? Pal.Testa2 : Pal.Bianco);

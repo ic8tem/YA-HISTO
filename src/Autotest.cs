@@ -146,6 +146,8 @@ namespace YaHisto
                     var sc = Statistiche.Scartati(a.Tutti, 0);
                     Ok(sc.Count == 3, "nel log di prova 3 locatori scartati: " + string.Join(", ", sc.Select(q => q.Call + " " + q.Grid)));
                     var b2 = Statistiche.Bande(a.Tutti, 0, "JN70CN").First(r => r.Banda == "2m");
+                    Ok(b2.MediaKm > 100 && b2.MediaKm < b2.OdxKm && b2.MedianaKm > 0 && b2.MedianaKm < b2.OdxKm, "distanza media " + Math.Round(b2.MediaKm) + " km e mediana " + Math.Round(b2.MedianaKm) + " km in 2 m (" + b2.ConDistanza + " QSO con locatore valido)");
+                    Ok(b2.ConDistanza < b2.Qso || b2.ConDistanza == b2.Qso, "i locatori scartati non contano per la media");
                     Ok(b2.OdxKm < 3000, "ODX in 2 m senza il locatore sbagliato: " + Math.Round(b2.OdxKm) + " km " + b2.OdxCall);
                     var m = Statistiche.CalcolaMarathon(a.Tutti, 2026, Prova.Adesso);
                     Info("DX Marathon 2026: paesi " + m.Paesi.Count + ", zone " + m.Zone.Count + " (stimate " + m.ZoneStimate + "), punteggio " + m.Punteggio + ", sconosciuti " + m.Sconosciuti);
