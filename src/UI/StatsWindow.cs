@@ -288,7 +288,7 @@ namespace YaHisto.UI
                 r.MedianaKm >= 0 ? Lingua.L("mediana ", "median ") + Fmt.N((long)Math.Round(r.MedianaKm)) + Lingua.L(" km su ", " km over ") + Fmt.N(r.ConDistanza) + Lingua.L(" QSO con locatore valido", " QSOs with a valid locator") : null, null, null }).ToList();
             var tutteD = righe.SelectMany(r => r.Distanze).ToList();
             tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", tutteD.Count > 0 ? Fmt.N((long)Math.Round(tutteD.Average())) + " km" : "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Distanza media", "Average distance"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg));
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg));
             string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
