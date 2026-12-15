@@ -1,0 +1,69 @@
+       log di prova: 43152 QSO
+       cty: cty.dat 15 dic 2026 (346 entità)
+       lettura completa in 559 ms
+OK     lettura completa: 43132 QSO (attesi 43132)
+OK     secondo controllo senza cambiamenti
+OK     record incompleto ignorato
+OK     record completato letto: 43133
+OK     incremento di 19 QSO: 43152
+OK     ultimo QSO OK1KT: OK1KT
+OK     doppione ignorato
+OK     due file uguali contano una volta: 43152
+OK     file riscritto: rilettura da capo, 1000 QSO
+OK     file completo di nuovo: 43152
+       oggi 47, ultima ora 7, picco 9, in aria 348 min, media 8,1, mese 221 (novembre stessi giorni 200), anno 7836, totale 43152
+OK     QSO di oggi = 47
+OK     totale = numero di QSO
+OK     rate e picco
+OK     andamento delle ultime 12 ore
+OK     somma dei mesi = totale
+OK     giorno record 13/8/2026 con 412 QSO: 13/8/2026 412
+       mese migliore in media: luglio 739
+       progressivo 2026: 7836 contro 7819 nel 2025
+       banda 6 m: 10027 QSO, 126 quadrati, 29 campi, nuovi 0, ODX 16140 km VK6YY
+       banda 4 m: 1188 QSO, 9 quadrati, 1 campi, nuovi 0, ODX 693 km I2QSE
+       banda 2 m: 25922 QSO, 97 quadrati, 10 campi, nuovi 0, ODX 2403 km OH5BJB
+       banda 70 cm: 6015 QSO, 56 quadrati, 5 campi, nuovi 0, ODX 1362 km SV1COL
+OK     somma delle bande = totale
+OK     ordine delle bande (6 m prima di 2 m)
+OK     distanza JN70CN-JO70 ~ 1060 km: 1107
+OK     banda dalla frequenza
+OK     ADIF in maiuscolo con tipo nel tag (lunghezza 5 di IK7FPV -> IK7FP)
+OK     IC8TEM -> I zona 15 (trovato I Italy zona 15)
+OK     IT9ABC -> *IT9 zona 15 (trovato *IT9 Sicily zona 15)
+OK     DL/IC8TEM -> DL zona 14 (trovato DL Fed. Rep. of Germany zona 14)
+OK     IC8TEM/P -> I zona 15 (trovato I Italy zona 15)
+OK     JA1ABC -> JA zona 25 (trovato JA Japan zona 25)
+OK     OK1KT -> OK zona 15 (trovato OK Czech Republic zona 15)
+OK     9A1A -> 9A zona 15 (trovato 9A Croatia zona 15)
+OK     K1JT FN20 -> zona 5 (5 stimata)
+OK     W6ABC CM97 -> zona 3 (3)
+OK     IK2JUG in AK92 scartato
+OK     RR73 scartato
+OK     SV1ABC in FN42 scartato
+OK     IK2JUG in JN45 tenuto
+OK     IC8TEM in JN70 tenuto
+OK     IT9ABC in JM78 tenuto
+OK     IC8TEM/IT9 in JM67 tenuto
+OK     Stati Uniti: FN20, CM97, CN87 tenuti
+OK     Australia: QF56, OF78 tenuti
+OK     JA, EA8, OH, LA tenuti
+OK     Canada: CN89, FN74 tenuti
+OK     Russia asiatica: MO05, PO02 tenuti
+OK     /MM non controllato
+OK     nel log di prova 3 locatori scartati: IK2JUG AK92, 9A2AB RR73, SV1ABC FN42
+OK     distanza media 704 km e mediana 673 km in 2 m (25920 QSO con locatore valido)
+OK     i locatori scartati non contano per la media
+OK     ODX in 2 m senza il locatore sbagliato: 2403 km OH5BJB
+       DX Marathon 2026: paesi 41, zone 14 (stimate 4), punteggio 55, sconosciuti 0
+OK     DX Marathon calcolato
+OK     progressivo di dicembre = punteggio
+OK     01:30 locali del 15/12 -> giornata iniziata il 14/12 alle 07:00 (06:00 UTC)
+OK     06:30 locali -> giornata del giorno prima
+OK     ora legale: 07:30 locali -> inizio alle 05:00 UTC
+OK     notte del cambio d'ora: giornata del 28/3
+OK     giornata di lavoro 07:00-06:59: 3 QSO (06:50 locali escluso, 02:30 locali incluso): 3
+OK     QSO delle 02:30 locali appartiene alla giornata del 14/12
+OK     inglese: 8,904 · January · 11.4
+OK     italiano: 8.904 · gennaio · 11,4
+ESITO: tutto bene
