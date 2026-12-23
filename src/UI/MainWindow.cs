@@ -162,7 +162,7 @@ namespace YaHisto.UI
 
         public void RicostruisciEtichette()
         {
-            oggiEt.Text = Orizzontale ? Lingua.L("Oggi (dalle " + Giornata.Dalle + ")", "Today (since " + Giornata.Dalle + ")") : Lingua.L("QSO oggi (dalle " + Giornata.Dalle + ")", "QSOs today (since " + Giornata.Dalle + ")");
+            oggiEt.Text = Orizzontale ? Lingua.L("Oggi (dalle " + Giornata.Dalle + ")", "Today (since " + Giornata.Dalle + ")", "Danes (od " + Giornata.Dalle + ")") : Lingua.L("QSO oggi (dalle " + Giornata.Dalle + ")", "QSOs today (since " + Giornata.Dalle + ")", "Zveze danes (od " + Giornata.Dalle + ")");
             versioneVista = -1;
         }
 

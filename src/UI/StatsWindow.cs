@@ -20,7 +20,7 @@ namespace YaHisto.UI
         readonly ScrollViewer scorri;
         readonly TextBlock statoSx, statoDx, sottotitolo1, sottotitolo2;
         readonly List<Button> schede = new List<Button>();
-        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e quadrati", "DX Marathon" } : new[] { "Months and years", "Heat map", "Bands and squares", "DX Marathon" };
+        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e quadrati", "DX Marathon" } : Lingua.Sl ? new[] { "Meseci in leta", "Toplotni zemljevid", "Pasovi in kvadrati", "DX Marathon" } : new[] { "Months and years", "Heat map", "Bands and squares", "DX Marathon" };
         public static readonly string[] NomiFile = { "mesi-e-anni", "mappa-di-calore", "bande-e-quadrati", "dx-marathon" };
         int scheda, versioneVista = -1;
         bool riempio;
@@ -189,7 +189,7 @@ namespace YaHisto.UI
                 var rec = Statistiche.GiornoRecord(l.Where(q => q.Utc.Year == y));
                 var pr = Statistiche.Progressivo(l, y, now);
                 var cProg = new Misura(Lingua.L("Progressivo ", "Year to date ") + y);
-                if (pr.prec > 0) cProg.Imposta(Fmt.Perc((pr.anno - pr.prec) * 100.0 / pr.prec), Lingua.L("sul " + (y - 1) + " alla stessa data", "vs " + (y - 1) + " at the same date"), pr.anno >= pr.prec ? Pal.Verde : Pal.Rosso);
+                if (pr.prec > 0) cProg.Imposta(Fmt.Perc((pr.anno - pr.prec) * 100.0 / pr.prec), Lingua.L("sul " + (y - 1) + " alla stessa data", "vs " + (y - 1) + " at the same date", "glede na " + (y - 1) + " do istega dne"), pr.anno >= pr.prec ? Pal.Verde : Pal.Rosso);
                 else cProg.Imposta(Fmt.N(pr.anno), Lingua.L("nessun QSO nel ", "no QSOs in ") + (y - 1));
                 s.Children.Add(Pal.Colonne(4, 8,
                     new Misura(Lingua.L("Mese migliore ", "Best month ") + y).Imposta(v[best] > 0 ? P(Fmt.Maiusc(Fmt.Mesi[best]), y == now.Year) : "—", Fmt.N(v[best]) + Lingua.L(" QSO", " QSOs") + (y == now.Year ? inCorso : "")),
@@ -292,7 +292,9 @@ namespace YaHisto.UI
             string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
-                (A.MioLocatore != "" ? A.MioLocatore : "(enter it in Settings)") + ".");
+                (A.MioLocatore != "" ? A.MioLocatore : "(enter it in Settings)") + ".",
+                (y > 0 ? "Obdobje: " + y : "Obdobje: vsa leta") + ". Kvadrati s 4 znaki iz lokatorja sogovornika; razdalje od tvojega lokatorja " +
+                (A.MioLocatore != "" ? A.MioLocatore : "(vpiši ga v Nastavitve)") + ".");
             s.Children.Add(Pal.T(nota, 11, null, Pal.Grigio));
             // locatori scartati perche' incompatibili con il nominativo (idea di IU5HIU Simona)
             var sc = Statistiche.Scartati(A.Tutti, y);
@@ -305,7 +307,8 @@ namespace YaHisto.UI
                 mostra.Click += (o, e) => { elenco.IsVisible = !elenco.IsVisible; mostra.Content = elenco.IsVisible ? Lingua.L("nascondi", "hide") : Lingua.L("mostra", "show"); };
                 var riga = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
                 riga.Children.Add(Pal.T("▲ " + sc.Count + Lingua.L(sc.Count == 1 ? " locatore scartato perché incompatibile con il nominativo (non conta per quadrati e ODX)" : " locatori scartati perché incompatibili con il nominativo (non contano per quadrati e ODX)",
-                    sc.Count == 1 ? " locator discarded as incompatible with the callsign (not used for squares and ODX)" : " locators discarded as incompatible with the callsign (not used for squares and ODX)"), 12, null, Pal.Arancio));
+                    sc.Count == 1 ? " locator discarded as incompatible with the callsign (not used for squares and ODX)" : " locators discarded as incompatible with the callsign (not used for squares and ODX)",
+                    sc.Count == 1 ? " lokator zavrnjen, ker se ne ujema s klicnim znakom (ne šteje za kvadrate in ODX)" : " zavrnjenih lokatorjev, ker se ne ujemajo s klicnim znakom (ne štejejo za kvadrate in ODX)"), 12, null, Pal.Arancio));
                 riga.Children.Add(mostra);
                 s.Children.Add(riga);
                 s.Children.Add(elenco);
@@ -348,9 +351,9 @@ namespace YaHisto.UI
                 new Misura(Lingua.L("Punteggio ", "Score ") + y).Accesa().Imposta((m.Punteggio).ToString(), (y - 1) + ": " + p.Punteggio)));
             int max = Math.Max(10, (int)Disegno.ScalaBella(Math.Max(m.Punteggio, p.Punteggio) * 1.1));
             var barre = new BarreMarathon { Valori = m.Progressivo, Fino = m.MesiValidi, Massimo = max };
-            s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo(Lingua.L("Punteggio progressivo nel " + y + " (paesi + zone, tutte le bande)", y + " score month by month (countries + zones, all bands)")), barre } }, new Thickness(12, 10)));
+            s.Children.Add(Pal.Scheda(new StackPanel { Children = { Titolo(Lingua.L("Punteggio progressivo nel " + y + " (paesi + zone, tutte le bande)", y + " score month by month (countries + zones, all bands)", "Točke po mesecih v letu " + y + " (države + cone, vsi pasovi)")), barre } }, new Thickness(12, 10)));
             if (m.ZoneStimate > 0)
-                s.Children.Add(Pal.T("▲ " + m.ZoneStimate + Lingua.L((m.ZoneStimate == 1 ? " zona ricavata" : " zone ricavate") + " dal locatore (paesi su più zone: W, VE, VK, UA9, BY): da verificare", (m.ZoneStimate == 1 ? " zone" : " zones") + " estimated from the locator (multi-zone countries: W, VE, VK, UA9, BY): please check"), 12, null, Pal.Arancio));
+                s.Children.Add(Pal.T("▲ " + m.ZoneStimate + Lingua.L((m.ZoneStimate == 1 ? " zona ricavata" : " zone ricavate") + " dal locatore (paesi su più zone: W, VE, VK, UA9, BY): da verificare", (m.ZoneStimate == 1 ? " zone" : " zones") + " estimated from the locator (multi-zone countries: W, VE, VK, UA9, BY): please check", " con, ocenjenih iz lokatorja (države z več conami: W, VE, VK, UA9, BY): preveri"), 12, null, Pal.Arancio));
             if (m.Sconosciuti > 0)
                 s.Children.Add(Pal.T("▲ " + m.Sconosciuti + Lingua.L(" nominativi non trovati in cty.dat (non contati)", " callsigns not found in cty.dat (not counted)"), 12, null, Pal.Arancio));
             var fatte = new HashSet<int>(m.Zone.Select(z => z.zona));
@@ -371,7 +374,7 @@ namespace YaHisto.UI
             }).ToList();
             if (righe.Count > 0)
             {
-                s.Children.Add(Titolo(Lingua.L("Paesi del " + y + " in ordine di arrivo (* = zona stimata)", y + " countries in order worked (* = estimated zone)")));
+                s.Children.Add(Titolo(Lingua.L("Paesi del " + y + " in ordine di arrivo (* = zona stimata)", y + " countries in order worked (* = estimated zone)", "Države leta " + y + " po vrstnem redu (* = ocenjena cona)")));
                 s.Children.Add(Pal.Tabella(new[] { Lingua.L("Paese", "Country"), Lingua.L("Prefisso", "Prefix"), Lingua.L("Zona", "Zone"), Lingua.L("Primo QSO", "First QSO"), Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band") }, righe, 2));
             }
             s.Children.Add(new TextBlock

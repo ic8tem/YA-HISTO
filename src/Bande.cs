@@ -101,8 +101,10 @@ namespace YaHisto
         static readonly string[] MesiEn = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
         static readonly string[] BreviIt = { "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic" };
         static readonly string[] BreviEn = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
-        public static string[] Mesi => Lingua.It ? MesiIt : MesiEn;
-        public static string[] MesiBrevi => Lingua.It ? BreviIt : BreviEn;
+        static readonly string[] MesiSl = { "januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december" };
+        static readonly string[] BreviSl = { "jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec" };
+        public static string[] Mesi => Lingua.It ? MesiIt : Lingua.Sl ? MesiSl : MesiEn;
+        public static string[] MesiBrevi => Lingua.It ? BreviIt : Lingua.Sl ? BreviSl : BreviEn;
 
         public static string N(long v)
         {
@@ -110,16 +112,16 @@ namespace YaHisto
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < s.Length; i++)
             {
-                if (i > 0 && (s.Length - i) % 3 == 0) sb.Append(Lingua.It ? '.' : ',');
+                if (i > 0 && (s.Length - i) % 3 == 0) sb.Append(Lingua.Virgola ? '.' : ',');
                 sb.Append(s[i]);
             }
             return (v < 0 ? "-" : "") + sb.ToString();
         }
 
-        public static string D1(double v) { string r = v.ToString("0.0", CultureInfo.InvariantCulture); return Lingua.It ? r.Replace('.', ',') : r; }
+        public static string D1(double v) { string r = v.ToString("0.0", CultureInfo.InvariantCulture); return Lingua.Virgola ? r.Replace('.', ',') : r; }
         public static string Maiusc(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
-        public static string Data(DateTime d) => d.Day + " " + Mesi[d.Month - 1] + " " + d.Year;
-        public static string DataBreve(DateTime d) => d.Day + " " + MesiBrevi[d.Month - 1];
+        public static string Data(DateTime d) => d.Day + (Lingua.Sl ? ". " : " ") + Mesi[d.Month - 1] + " " + d.Year;
+        public static string DataBreve(DateTime d) => d.Day + (Lingua.Sl ? ". " : " ") + MesiBrevi[d.Month - 1];
         public static string Ora(DateTime d) => d.ToString("HH:mm", CultureInfo.InvariantCulture) + "z";
         public static string Perc(double p) => (p >= 0 ? "+" : "") + Math.Round(p).ToString(CultureInfo.InvariantCulture) + "%";
     }

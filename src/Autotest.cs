@@ -37,7 +37,7 @@ namespace YaHisto
             {
                 // prove ripetibili: giornata da mezzanotte UTC (la giornata di lavoro si prova piu' sotto)
                 Giornata.Zona = TimeZoneInfo.Utc; Giornata.Ora = 0;
-                bool itPrima = Lingua.It; Lingua.It = true;
+                bool itPrima = Lingua.It, slPrima = Lingua.Sl; Lingua.It = true; Lingua.Sl = false;
                 var l = Prova.Genera();
                 Info("log di prova: " + l.Count + " QSO");
                 string adi = Path.Combine(AppPaths.DataDir, "prova.adi");
@@ -181,7 +181,7 @@ namespace YaHisto
                 Ok(Fmt.N(8904) == "8,904" && Fmt.Mesi[0] == "January" && Fmt.D1(11.4) == "11.4", "inglese: 8,904 · January · 11.4");
                 Lingua.Imposta("it");
                 Ok(Fmt.N(8904) == "8.904" && Fmt.Mesi[0] == "gennaio" && Fmt.D1(11.4) == "11,4", "italiano: 8.904 · gennaio · 11,4");
-                Lingua.It = itPrima;
+                Lingua.It = itPrima; Lingua.Sl = slPrima;
             }
             catch (Exception ex) { Ok(false, "eccezione: " + ex); }
             log.AppendLine(errori == 0 ? "ESITO: tutto bene" : "ESITO: " + errori + " errori");
@@ -223,7 +223,7 @@ namespace YaHisto
                 try
                 {
                     await Task.Delay(1200);
-                    Foto(w, Path.Combine(dir, "01-principale" + (Lingua.It ? "" : "-en") + ".png"));
+                    Foto(w, Path.Combine(dir, "01-principale" + (Lingua.It ? "" : Lingua.Sl ? "-sl" : "-en") + ".png"));
                     w.ApriStatistiche();
                     var st = w.FinestraStatistiche;
                     st.Height = 1250; st.Width = 920;
@@ -231,19 +231,19 @@ namespace YaHisto
                     {
                         st.Scheda = i;
                         await Task.Delay(900);
-                        Foto(st, Path.Combine(dir, "0" + (i + 2) + "-" + StatsWindow.NomiFile[i] + (Lingua.It ? "" : "-en") + ".png"));
+                        Foto(st, Path.Combine(dir, "0" + (i + 2) + "-" + StatsWindow.NomiFile[i] + (Lingua.It ? "" : Lingua.Sl ? "-sl" : "-en") + ".png"));
                     }
                     File.WriteAllText(Path.Combine(dir, "statistiche.csv"), st.Csv());
                     st.Close();
                     var imw = new SettingsWindow(a, w);
                     imw.Show(w);
                     await Task.Delay(900);
-                    Foto(imw, Path.Combine(dir, "06-impostazioni" + (Lingua.It ? "" : "-en") + ".png"));
+                    Foto(imw, Path.Combine(dir, "06-impostazioni" + (Lingua.It ? "" : Lingua.Sl ? "-sl" : "-en") + ".png"));
                     imw.Close();
                     var oz = new MainWindow(a, true) { WindowStartupLocation = WindowStartupLocation.Manual, Position = new PixelPoint(20, 600) };
                     oz.Show();
                     await Task.Delay(1200);
-                    Foto(oz, Path.Combine(dir, "07-orizzontale" + (Lingua.It ? "" : "-en") + ".png"));
+                    Foto(oz, Path.Combine(dir, "07-orizzontale" + (Lingua.It ? "" : Lingua.Sl ? "-sl" : "-en") + ".png"));
                     oz.Close();
                 }
                 catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "errore.txt"), ex.ToString()); Esito = 1; }

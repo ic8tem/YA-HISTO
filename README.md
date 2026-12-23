@@ -7,7 +7,7 @@
   bande e quadrati, DX Marathon (paesi + zone CQ dell'anno).
 - Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
 - Giornata di lavoro che comincia all'ora che vuoi (ora locale, predefinita 07:00).
-- Italiano e inglese.
+- Italiano, inglese e sloveno.
 - Finestrina verticale o striscia orizzontale.
 - Locatori incompatibili con il nominativo scartati da quadrati e ODX, con l'elenco da correggere.
 - Numeri per script esterni: `YA-HISTO --say-qso-wrk-day`, `--say-all`, `--json` (elenco con `--help`).

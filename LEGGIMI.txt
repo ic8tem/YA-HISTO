@@ -24,7 +24,7 @@ RIGA DI COMANDO
   --say-all               tutti i valori su una riga
   --json                  tutti i valori in JSON
      con --adif <file> e --day-start <ora>
-  --lingua it|en          lingua
+  --lingua it|en|sl       lingua
   --version               versione
   --autotest <cartella>   prova del motore senza finestra
   --schermate <cartella>  immagini delle finestre con dati di prova

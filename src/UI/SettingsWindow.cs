@@ -67,9 +67,9 @@ namespace YaHisto.UI
             loc = new TextBox { Text = A.Imp.Get("locatore"), Width = 110, Watermark = "JN70CN", FontSize = 12 };
             davanti = new CheckBox { Content = Lingua.L("Finestrina sempre davanti alle altre", "Keep the small window on top"), IsChecked = A.Imp.GetBool("sempre_davanti"), FontSize = 12 };
             inizio = new ComboBox { FontSize = 12, Width = 90, ItemsSource = Enumerable.Range(0, 24).Select(h => h.ToString("00") + ":00").ToList(), SelectedIndex = Giornata.Ora };
-            lingua = new ComboBox { FontSize = 12, Width = 130, ItemsSource = new[] { Lingua.L("automatica", "automatic"), "Italiano", "English" } };
+            lingua = new ComboBox { FontSize = 12, Width = 130, ItemsSource = new[] { Lingua.L("automatica", "automatic"), "Italiano", "English", "Slovenščina" } };
             string lg = A.Imp.Get("lingua", "auto");
-            lingua.SelectedIndex = lg == "it" ? 1 : lg == "en" ? 2 : 0;
+            lingua.SelectedIndex = lg == "it" ? 1 : lg == "en" ? 2 : lg == "sl" ? 3 : 0;
             var rg = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             rg.Children.Add(Pal.T(Lingua.L("La giornata comincia alle", "Work day starts at"), 12)); rg.Children.Add(inizio);
             rg.Children.Add(Pal.T(Lingua.L("(ora locale)", "(local time)"), 11, null, Pal.Grigio));
@@ -128,7 +128,7 @@ namespace YaHisto.UI
             A.Imp.Set("sempre_davanti", d);
             principale.Topmost = d;
             if (inizio.SelectedIndex >= 0) { Giornata.Ora = inizio.SelectedIndex; A.Imp.Set("inizio_giornata", Giornata.Ora); }
-            string lg = lingua.SelectedIndex == 1 ? "it" : lingua.SelectedIndex == 2 ? "en" : "auto";
+            string lg = lingua.SelectedIndex == 1 ? "it" : lingua.SelectedIndex == 2 ? "en" : lingua.SelectedIndex == 3 ? "sl" : "auto";
             bool cambiaLingua = lg != A.Imp.Get("lingua", "auto");
             bool o = orizz.IsChecked == true;
             bool cambiaForma = o != A.Imp.GetBool("orizzontale");

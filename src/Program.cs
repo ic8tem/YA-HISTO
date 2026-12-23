@@ -3,7 +3,7 @@
 //  --autotest <cartella>   prova del motore senza finestra (ADIF di prova, lettura a incrementi, statistiche, cty.dat) e termina
 //  --schermate <cartella>  immagini delle finestre con dati di prova (per il wiki e per controllare la grafica) e termina
 //  --say-qso-wrk-day, --say-all, --json ...  numeri per script esterni (vedi Riga.cs)
-//  --lingua it|en          lingua
+//  --lingua it|en|sl       lingua
 using System;
 using Avalonia;
 using Avalonia.Media;
@@ -34,7 +34,7 @@ namespace YaHisto
                     "  --json                  tutti i valori in JSON\n" +
                     "     con: --adif <file>   file ADIF da leggere (anche piu' volte; senza: quelli delle impostazioni)\n" +
                     "          --day-start <ora>  inizio della giornata di lavoro, per esempio 7 o 07:00\n" +
-                    "  --lingua it|en          lingua del programma\n" +
+                    "  --lingua it|en|sl       lingua del programma\n" +
                     "  --version               versione\n" +
                     "  --autotest <cartella>   prova del motore senza finestra\n" +
                     "  --schermate <cartella>  immagini delle finestre con dati di prova",
@@ -47,7 +47,7 @@ namespace YaHisto
                     "  --json                  all values as JSON\n" +
                     "    with: --adif <file>   ADIF file to read (repeatable; default: the files in Settings)\n" +
                     "          --day-start <hour>  work day start, e.g. 7 or 07:00\n" +
-                    "  --lang it|en            program language\n" +
+                    "  --lang it|en|sl         program language\n" +
                     "  --version               version\n" +
                     "  --autotest <folder>     engine test without window\n" +
                     "  --schermate <folder>    window images with test data"));
