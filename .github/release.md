@@ -1,5 +1,8 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
+**Novità della 0.4.1** / *What's new*:
+- **Sloveno** (Slovenščina), terza lingua dopo italiano e inglese: automatica dal sistema, oppure nelle Impostazioni o con `--lingua sl`. *Slovenian language.*
+
 **Novità della 0.4.0** / *What's new* (idee di IU5HIU Simona):
 - **Distanza media per banda**: nuova colonna nella scheda Bande (solo QSO con locatore valido); passando il mouse si vede anche la mediana, che risente meno dei pochi QSO DX. Anche nelle schede colorate e nel CSV. *Average (and median) distance per band.*
 - **Dati provvisori dell'anno in corso tra parentesi**: mese migliore, giorno record, anno migliore, mese migliore in media se è il mese in corso; nella tabella degli anni "2026 (in corso)", nella mappa di calore il bordo del mese migliore dell'anno in corso è tratteggiato. *Records of the current year shown as provisional.*
