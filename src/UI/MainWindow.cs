@@ -75,6 +75,16 @@ namespace YaHisto.UI
         string kx => Orizzontale ? "xo" : "x";
         string ky => Orizzontale ? "yo" : "y";
 
+        Button PulsanteLink(string testo, string url)
+        {
+            var b = Pal.Pillola(testo);
+            b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Center;
+            b.Padding = new Thickness(2, 3); b.FontSize = Orizzontale ? 10 : 11;
+            ToolTip.SetTip(b, url);
+            b.Click += async (s, e) => { try { await Launcher.LaunchUriAsync(new Uri(url)); } catch { } };
+            return b;
+        }
+
         public MainWindow(Archivio a, bool? orizzontale = null)
         {
             A = a;
@@ -127,6 +137,9 @@ namespace YaHisto.UI
             bStat.Click += (s, e) => ApriStatistiche();
             bImp.Click += (s, e) => new SettingsWindow(A, this).ShowDialog(this);
 
+            // pulsanti GitHub e Ko-fi, sotto Statistiche e Impostazioni
+            var link = Pal.Colonne(2, 6, PulsanteLink("GitHub", "https://github.com/ic8tem/YA-HISTO"), PulsanteLink("♥ Ko-fi", "https://ko-fi.com/ic8tem"));
+
             if (!Orizzontale)
             {
                 var dock = new DockPanel();
@@ -149,6 +162,7 @@ namespace YaHisto.UI
                 var gb = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,Auto") };
                 gb.Children.Add(bStat); Grid.SetColumn(bImp, 2); gb.Children.Add(bImp);
                 corpo.Children.Add(gb);
+                corpo.Children.Add(link);
                 dock.Children.Add(corpo);
                 Content = dock;
             }
@@ -177,7 +191,7 @@ namespace YaHisto.UI
 
                 var bottoni = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
                 bImp.HorizontalAlignment = HorizontalAlignment.Stretch; bImp.HorizontalContentAlignment = HorizontalAlignment.Center;
-                bottoni.Children.Add(bStat); bottoni.Children.Add(bImp);
+                bottoni.Children.Add(bStat); bottoni.Children.Add(bImp); bottoni.Children.Add(link);
 
                 fila = new Grid { ColumnDefinitions = new ColumnDefinitions("228,104,128,122,128,*,112"), Margin = new Thickness(8) };
                 pezzi = new Control[] { schedaOggi, rate, media, mese, anno, schedaUlt, bottoni };
