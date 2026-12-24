@@ -56,6 +56,10 @@ jobs:
           timeout 300 xvfb-run -a -s "-screen 0 1600x1400x24" dotnet "$DLL" --schermate /tmp/sch --lingua it
           timeout 300 xvfb-run -a -s "-screen 0 1600x1400x24" dotnet "$DLL" --schermate /tmp/sch-en --lingua en
           cp /tmp/sch-en/*.png /tmp/sch/ 2>/dev/null || true
+          # schermo 1366x768 con ridimensionamento al 125% (il caso di IU5HIU Simona): la striscia deve restare dentro lo schermo
+          mkdir -p /tmp/sch-125/data && cp /tmp/sch/data/cty.dat /tmp/sch-125/data/ 2>/dev/null || true
+          AVALONIA_GLOBAL_SCALE_FACTOR=1.25 timeout 300 xvfb-run -a -s "-screen 0 1366x768x24" dotnet "$DLL" --schermate /tmp/sch-125 --lingua it || true
+          cp /tmp/sch-125/07-orizzontale.png /tmp/sch/07-orizzontale-125.png 2>/dev/null || true
           ls -l /tmp/sch; if [ -f /tmp/sch/errore.txt ]; then cat /tmp/sch/errore.txt; exit 1; fi
       - name: Immagini sul ramo schermate (per controllarle senza scaricare gli artifact)
         if: always()

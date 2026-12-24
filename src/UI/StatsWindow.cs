@@ -39,7 +39,9 @@ namespace YaHisto.UI
             if (scheda < 0 || scheda > 3) scheda = 0;
 
             cbAnno = new ComboBox { MinWidth = 110, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
+            cbAnno.Classes.Add("hd");
             cbBanda = new ComboBox { MinWidth = 130, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
+            cbBanda.Classes.Add("hd");
             var bCsv = Pal.Pillola(Lingua.L("Esporta CSV", "Export CSV"));
             bCsv.Click += async (s, e) => await EsportaCsv();
             cbAnno.SelectionChanged += (s, e) => { if (!riempio) Ricostruisci(); };
@@ -271,7 +273,7 @@ namespace YaHisto.UI
                     new Avalonia.Controls.Documents.Run(Fmt.N(r.Quadrati)),
                     new Avalonia.Controls.Documents.Run(Lingua.L(" quadrati", " squares")) { FontSize = 12, FontWeight = FontWeight.Normal, Foreground = Pal.Grigio }
                 };
-                m.Nota.Text = Fmt.N(r.Qso) + Lingua.L(" QSO", " QSOs") + (r.MediaKm >= 0 ? Lingua.L(" · media ", " · avg ") + Fmt.N((long)Math.Round(r.MediaKm)) + " km" : "") + (r.OdxKm >= 0 ? " · ODX " + Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "");
+                m.Nota.Text = Fmt.N(r.Qso) + Lingua.L(" QSO", " QSOs") + (r.MediaKm >= 0 ? Lingua.L(" · media ", " · avg ") + Fmt.N((long)Math.Round(r.MediaKm)) + " km" : "") + (r.MediaDxKm >= 0 ? " · DX " + Fmt.N((long)Math.Round(r.MediaDxKm)) + " km" : "") + (r.OdxKm >= 0 ? " · ODX " + Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "");
                 m.BorderThickness = new Thickness(1, 3, 1, 1); m.BorderBrush = MainWindow.ColoreBanda(r.Banda);
                 carte.Add(m);
             }
@@ -282,13 +284,15 @@ namespace YaHisto.UI
             {
                 Bande.Vista(r.Banda), Fmt.N(r.Qso), Fmt.N(r.Quadrati), Fmt.N(r.NuoviAnno), Fmt.N(r.Campi), r.UltimoNuovo,
                 r.MediaKm >= 0 ? Fmt.N((long)Math.Round(r.MediaKm)) + " km" : "—",
+                r.MediaDxKm >= 0 ? Fmt.N((long)Math.Round(r.MediaDxKm)) + " km" : "—",
                 r.OdxKm >= 0 ? Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "—", r.OdxCall
             }).ToList();
             var sugg = righe.Select(r => new[] { null, null, null, null, null, null,
-                r.MedianaKm >= 0 ? Lingua.L("mediana ", "median ") + Fmt.N((long)Math.Round(r.MedianaKm)) + Lingua.L(" km su ", " km over ") + Fmt.N(r.ConDistanza) + Lingua.L(" QSO con locatore valido", " QSOs with a valid locator") : null, null, null }).ToList();
+                r.MedianaKm >= 0 ? Lingua.L("mediana ", "median ") + Fmt.N((long)Math.Round(r.MedianaKm)) + Lingua.L(" km su ", " km over ") + Fmt.N(r.ConDistanza) + Lingua.L(" QSO con locatore valido", " QSOs with a valid locator") : null,
+                r.SogliaDxKm >= 0 ? Fmt.N(r.DxN) + Lingua.L(" QSO oltre ", " QSOs beyond ") + Fmt.N((long)Math.Round(r.SogliaDxKm)) + Lingua.L(" km (media + 2/3)", " km (average + 2/3)") + (r.DxN < Statistiche.MinimoDx ? Lingua.L(": troppo pochi per una media", ": too few for an average") : "") : null, null, null }).ToList();
             var tutteD = righe.SelectMany(r => r.Distanze).ToList();
-            tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", tutteD.Count > 0 ? Fmt.N((long)Math.Round(tutteD.Average())) + " km" : "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg));
+            tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", tutteD.Count > 0 ? Fmt.N((long)Math.Round(tutteD.Average())) + " km" : "", "", "", "" });
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), Lingua.L("Media DX", "DX avg"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg));
             string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
@@ -421,9 +425,9 @@ namespace YaHisto.UI
             sb.AppendLine();
             int y = AnnoScelto;
             sb.AppendLine(Lingua.L("Bande e quadrati (", "Bands and squares (") + (y > 0 ? y.ToString() : Lingua.L("tutti gli anni", "all years")) + ")");
-            sb.AppendLine(Lingua.L("Banda;QSO;Quadrati;Nuovi;Campi;Ultimo nuovo;Distanza media km;Distanza mediana km;ODX km;Nominativo ODX", "Band;QSOs;Squares;New;Fields;Last new;Average distance km;Median distance km;ODX km;ODX callsign"));
+            sb.AppendLine(Lingua.L("Banda;QSO;Quadrati;Nuovi;Campi;Ultimo nuovo;Distanza media km;Distanza mediana km;Media DX km;QSO DX;Soglia DX km;ODX km;Nominativo ODX", "Band;QSOs;Squares;New;Fields;Last new;Average distance km;Median distance km;DX average km;DX QSOs;DX threshold km;ODX km;ODX callsign"));
             foreach (var r in Statistiche.Bande(A.Tutti, y, A.MioLocatore))
-                sb.AppendLine(Bande.Vista(r.Banda) + ";" + r.Qso + ";" + r.Quadrati + ";" + r.NuoviAnno + ";" + r.Campi + ";" + r.UltimoNuovo + ";" + (r.MediaKm >= 0 ? Math.Round(r.MediaKm).ToString() : "") + ";" + (r.MedianaKm >= 0 ? Math.Round(r.MedianaKm).ToString() : "") + ";" + (r.OdxKm >= 0 ? Math.Round(r.OdxKm).ToString() : "") + ";" + r.OdxCall);
+                sb.AppendLine(Bande.Vista(r.Banda) + ";" + r.Qso + ";" + r.Quadrati + ";" + r.NuoviAnno + ";" + r.Campi + ";" + r.UltimoNuovo + ";" + (r.MediaKm >= 0 ? Math.Round(r.MediaKm).ToString() : "") + ";" + (r.MedianaKm >= 0 ? Math.Round(r.MedianaKm).ToString() : "") + ";" + (r.MediaDxKm >= 0 ? Math.Round(r.MediaDxKm).ToString() : "") + ";" + r.DxN + ";" + (r.SogliaDxKm >= 0 ? Math.Round(r.SogliaDxKm).ToString() : "") + ";" + (r.OdxKm >= 0 ? Math.Round(r.OdxKm).ToString() : "") + ";" + r.OdxCall);
             if (A.Cty != null)
             {
                 int ym = y > 0 ? y : A.Adesso().Year;

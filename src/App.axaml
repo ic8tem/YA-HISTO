@@ -62,5 +62,16 @@
       <Setter Property="Background" Value="#1D6FE0"/>
       <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
+    <!-- tendine bianche nella testata blu: restano leggibili al passaggio del mouse -->
+    <Style Selector="ComboBox.hd:pointerover /template/ Border#Background">
+      <Setter Property="Background" Value="#EEF5FF"/>
+      <Setter Property="BorderBrush" Value="#1D6FE0"/>
+    </Style>
+    <Style Selector="ComboBox.hd:pointerover /template/ ContentControl#ContentPresenter">
+      <Setter Property="Foreground" Value="#1F2A3A"/>
+    </Style>
+    <Style Selector="ComboBox.hd:pointerover /template/ PathIcon#DropDownGlyph">
+      <Setter Property="Foreground" Value="#1F2A3A"/>
+    </Style>
   </Application.Styles>
 </Application>

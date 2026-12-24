@@ -147,6 +147,9 @@ namespace YaHisto
                     Ok(sc.Count == 3, "nel log di prova 3 locatori scartati: " + string.Join(", ", sc.Select(q => q.Call + " " + q.Grid)));
                     var b2 = Statistiche.Bande(a.Tutti, 0, "JN70CN").First(r => r.Banda == "2m");
                     Ok(b2.MediaKm > 100 && b2.MediaKm < b2.OdxKm && b2.MedianaKm > 0 && b2.MedianaKm < b2.OdxKm, "distanza media " + Math.Round(b2.MediaKm) + " km e mediana " + Math.Round(b2.MedianaKm) + " km in 2 m (" + b2.ConDistanza + " QSO con locatore valido)");
+                    Ok(b2.SogliaDxKm > b2.MediaKm && (b2.MediaDxKm < 0 || (b2.MediaDxKm > b2.SogliaDxKm && b2.MediaDxKm <= b2.OdxKm)), "media DX 2 m " + Math.Round(b2.MediaDxKm) + " km su " + b2.DxN + " QSO oltre " + Math.Round(b2.SogliaDxKm) + " km");
+                    var rp = new RigaBanda();
+                    Ok(Statistiche.MinimoDx == 5, "media DX solo con almeno 5 QSO");
                     Ok(b2.ConDistanza < b2.Qso || b2.ConDistanza == b2.Qso, "i locatori scartati non contano per la media");
                     Ok(b2.OdxKm < 3000, "ODX in 2 m senza il locatore sbagliato: " + Math.Round(b2.OdxKm) + " km " + b2.OdxCall);
                     var m = Statistiche.CalcolaMarathon(a.Tutti, 2026, Prova.Adesso);

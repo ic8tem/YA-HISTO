@@ -3,7 +3,12 @@
 **Novità della 0.4.1** / *What's new*:
 - **Sloveno** (Slovenščina), terza lingua dopo italiano e inglese: automatica dal sistema, oppure nelle Impostazioni o con `--lingua sl`. *Slovenian language.*
 
-**Novità della 0.4.0** / *What's new* (idee di IU5HIU Simona):
+**Novità della 0.5.0** / *What's new*:
+- **Media DX per banda**: media delle distanze dei soli QSO oltre la soglia "media + 2/3 della media" (almeno 5 QSO); passando il mouse si vedono soglia e numero di QSO. Anche nelle schede colorate e nel CSV. Idea di IC8TEM. *DX average per band.*
+- **Striscia orizzontale adattabile**: non esce più dallo schermo, anche su Linux col ridimensionamento al 125–150%; si allarga e si stringe col mouse e, se manca spazio, nasconde prima "Media ore op." e poi "Anno". "picco 23" non si taglia più. Segnalato da IU5HIU Simona. *Horizontal strip fits the screen and can be resized.*
+- Tendine Anno e Banda leggibili al passaggio del mouse.
+
+**Dalla 0.4.0**:
 - **Distanza media per banda**: nuova colonna nella scheda Bande (solo QSO con locatore valido); passando il mouse si vede anche la mediana, che risente meno dei pochi QSO DX. Anche nelle schede colorate e nel CSV. *Average (and median) distance per band.*
 - **Dati provvisori dell'anno in corso tra parentesi**: mese migliore, giorno record, anno migliore, mese migliore in media se è il mese in corso; nella tabella degli anni "2026 (in corso)", nella mappa di calore il bordo del mese migliore dell'anno in corso è tratteggiato. *Records of the current year shown as provisional.*
 

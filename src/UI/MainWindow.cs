@@ -30,6 +30,48 @@ namespace YaHisto.UI
         }
 
         public readonly bool Orizzontale;
+        Grid fila;
+        Control[] pezzi;
+
+        /// <summary>La striscia non deve uscire dallo schermo (su Linux col ridimensionamento al 125-150% 1130 punti non bastano: segnalato da IU5HIU Simona).</summary>
+        void AdattaAlloSchermo()
+        {
+            try
+            {
+                var sc = Screens.ScreenFromVisual(this) ?? Screens.Primary;
+                if (sc == null) return;
+                double scala = sc.Scaling > 0 ? sc.Scaling : 1;
+                double max = sc.WorkingArea.Width / scala - 16;
+                if (Width > max) Width = Math.Max(MinWidth, max);
+                double alto = Bounds.Height > 0 ? Bounds.Height : 112;
+                MinHeight = MaxHeight = alto;
+                int x = Position.X, y = Position.Y;
+                int dx = (int)(Width * scala);
+                if (x + dx > sc.WorkingArea.Right) x = Math.Max(sc.WorkingArea.X, sc.WorkingArea.Right - dx);
+                if (x < sc.WorkingArea.X) x = sc.WorkingArea.X;
+                if (y < sc.WorkingArea.Y || y > sc.WorkingArea.Bottom - 40) y = sc.WorkingArea.Y;
+                Position = new PixelPoint(x, y);
+                Disponi(Width);
+            }
+            catch { }
+        }
+
+        void Disponi(double w)
+        {
+            if (fila == null || pezzi == null) return;
+            // larghezze: oggi 228, rate 104, media 128, mese 122, anno 128, ultimo QSO il resto (almeno ~170), pulsanti 112
+            bool conMedia = w >= 1080, conAnno = w >= 950;
+            Mostra(2, conMedia, 128);
+            Mostra(4, conAnno, 128);
+            double resto = w - 150 - 16 - 228 - 104 - 122 - 112 - (conMedia ? 128 : 0) - (conAnno ? 128 : 0) - 8 * 6;
+            fila.ColumnDefinitions[0].Width = new GridLength(resto < 170 ? Math.Max(180, 228 - (170 - resto)) : 228);
+        }
+
+        void Mostra(int col, bool si, double larghezza)
+        {
+            pezzi[col].IsVisible = si;
+            fila.ColumnDefinitions[col].Width = new GridLength(si ? larghezza : 0);
+        }
         string kx => Orizzontale ? "xo" : "x";
         string ky => Orizzontale ? "yo" : "y";
 
@@ -39,7 +81,7 @@ namespace YaHisto.UI
             Orizzontale = orizzontale ?? A.Imp.GetBool("orizzontale");
             Title = "YA-HISTO " + AppPaths.Versione;
             Icon = Icona();
-            Width = Orizzontale ? 1130 : 300; SizeToContent = SizeToContent.Height; CanResize = false;
+            Width = Orizzontale ? Math.Max(640, A.Imp.GetD("wo", 1130)) : 300; SizeToContent = SizeToContent.Height; CanResize = Orizzontale; if (Orizzontale) MinWidth = 640;
             Background = Pal.Fondo; FontFamily = Pal.Inter;
             Topmost = A.Imp.GetBool("sempre_davanti");
             double x = A.Imp.GetD(kx, double.NaN), y = A.Imp.GetD(ky, double.NaN);
@@ -122,7 +164,7 @@ namespace YaHisto.UI
                 DockPanel.SetDock(nome, Dock.Top); dn.Children.Add(nome);
                 DockPanel.SetDock(sotto, Dock.Bottom); dn.Children.Add(sotto);
                 dn.Children.Add(new Border());
-                var blocco = new Border { Background = Pal.Notte, Width = 150, Padding = new Thickness(12, 10), Child = dn };
+                var blocco = new Border { Background = Pal.Notte, Width = 150, Padding = new Thickness(14, 10, 10, 10), Child = dn };
 
                 var su = new StackPanel { Orientation = Orientation.Horizontal };
                 su.Children.Add(new TextBlock { Text = Lingua.L("Ultimo QSO · ", "Last QSO · "), FontSize = 11, Foreground = Pal.Grigio });
@@ -137,8 +179,8 @@ namespace YaHisto.UI
                 bImp.HorizontalAlignment = HorizontalAlignment.Stretch; bImp.HorizontalContentAlignment = HorizontalAlignment.Center;
                 bottoni.Children.Add(bStat); bottoni.Children.Add(bImp);
 
-                var fila = new Grid { ColumnDefinitions = new ColumnDefinitions("228,100,128,122,128,*,112"), Margin = new Thickness(8) };
-                Control[] pezzi = { schedaOggi, rate, media, mese, anno, schedaUlt, bottoni };
+                fila = new Grid { ColumnDefinitions = new ColumnDefinitions("228,104,128,122,128,*,112"), Margin = new Thickness(8) };
+                pezzi = new Control[] { schedaOggi, rate, media, mese, anno, schedaUlt, bottoni };
                 for (int i = 0; i < pezzi.Length; i++)
                 {
                     pezzi[i].Margin = new Thickness(0, 0, i < pezzi.Length - 1 ? 8 : 0, 0);
@@ -151,10 +193,19 @@ namespace YaHisto.UI
 
             timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             timer.Tick += (s, e) => Ciclo();
-            Opened += (s, e) => { Ciclo(); timer.Start(); };
+            Opened += (s, e) =>
+            {
+                if (Orizzontale) AdattaAlloSchermo();
+                Ciclo(); timer.Start();
+            };
+            if (Orizzontale)
+            {
+                // si allarga o si stringe solo in larghezza; le schede meno importanti spariscono se manca spazio
+                SizeChanged += (s, e) => { if (e.WidthChanged) Disponi(e.NewSize.Width); };
+            }
             Closing += (s, e) =>
             {
-                try { A.Imp.Set(kx, Position.X); A.Imp.Set(ky, Position.Y); } catch { }
+                try { A.Imp.Set(kx, Position.X); A.Imp.Set(ky, Position.Y); if (Orizzontale) A.Imp.Set("wo", Width); } catch { }
                 timer.Stop();
                 stats?.Close();
             };
@@ -204,7 +255,7 @@ namespace YaHisto.UI
             oggiN.Text = Fmt.N(o.Qso);
             oggiNota.Text = o.UltimaOra > 0 ? "+" + o.UltimaOra + Lingua.L(" nell'ultima ora", " in the last hour") : (o.Qso > 0 ? Lingua.L("nessuno nell'ultima ora", "none in the last hour") : Lingua.L("in attesa del primo QSO", "waiting for the first QSO"));
             andamento.Valori = o.Ore12; andamento.InvalidateVisual();
-            rate.Imposta(o.UltimaOra.ToString(), Lingua.L("picco oggi ", "today's peak ") + o.Picco60, o.UltimaOra > 0 ? Pal.Verde : Pal.Testo);
+            rate.Imposta(o.UltimaOra.ToString(), (Orizzontale ? Lingua.L("picco ", "peak ") : Lingua.L("picco oggi ", "today's peak ")) + o.Picco60, o.UltimaOra > 0 ? Pal.Verde : Pal.Testo);
             int min = (int)Math.Round(o.MinutiInAria);
             media.Imposta(o.Qso > 0 ? Fmt.D1(o.Media) : "—", o.Qso > 0 ? (min / 60) + " h " + (min % 60).ToString("00") + Lingua.L(" min in aria", " min on air") : Lingua.L("nessun QSO oggi", "no QSOs today"));
             mese.Etichetta.Text = o.NomeMese;

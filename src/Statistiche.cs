@@ -21,7 +21,8 @@ namespace YaHisto
         public string Banda;
         public int Qso, Quadrati, NuoviAnno, Campi;
         public string UltimoNuovo = "—";
-        public double OdxKm = -1, MediaKm = -1, MedianaKm = -1;
+        public double OdxKm = -1, MediaKm = -1, MedianaKm = -1, MediaDxKm = -1, SogliaDxKm = -1;
+        public int DxN;
         public int ConDistanza;
         public readonly List<double> Distanze = new List<double>();
         public string OdxCall = "";
@@ -64,6 +65,8 @@ namespace YaHisto
 
     public static class Statistiche
     {
+        public const int MinimoDx = 5;
+
         // ------------------------------------------------------------------ finestra principale
         public static Oggi CalcolaOggi(List<Qso> l, DateTime now)
         {
@@ -216,6 +219,11 @@ namespace YaHisto
                     r.Distanze.Sort();
                     int n = r.Distanze.Count;
                     r.MedianaKm = n % 2 == 1 ? r.Distanze[n / 2] : (r.Distanze[n / 2 - 1] + r.Distanze[n / 2]) / 2;
+                    // media DX (idea di IC8TEM, 24/12/2026): solo i QSO oltre media + 2/3 della media; almeno 5 QSO
+                    r.SogliaDxKm = r.MediaKm * 5.0 / 3.0;
+                    var dx = r.Distanze.Where(d => d > r.SogliaDxKm).ToList();
+                    r.DxN = dx.Count;
+                    if (dx.Count >= MinimoDx) r.MediaDxKm = dx.Average();
                 }
                 DateTime ultimo = DateTime.MinValue; string uq = "";
                 foreach (var kv in primoQuadrato)
