@@ -1,5 +1,8 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
+**Novità della 0.5.1** / *What's new*:
+- Pulsanti **GitHub** (la pagina del programma) e **Ko-fi** nella finestra principale. *GitHub and Ko-fi buttons in the main window.*
+
 **Novità della 0.4.1** / *What's new*:
 - **Sloveno** (Slovenščina), terza lingua dopo italiano e inglese: automatica dal sistema, oppure nelle Impostazioni o con `--lingua sl`. *Slovenian language.*
 
