@@ -273,7 +273,7 @@ namespace YaHisto.UI
                     new Avalonia.Controls.Documents.Run(Fmt.N(r.Quadrati)),
                     new Avalonia.Controls.Documents.Run(Lingua.L(" quadrati", " squares")) { FontSize = 12, FontWeight = FontWeight.Normal, Foreground = Pal.Grigio }
                 };
-                m.Nota.Text = Fmt.N(r.Qso) + Lingua.L(" QSO", " QSOs") + (r.MediaKm >= 0 ? Lingua.L(" · media ", " · avg ") + Fmt.N((long)Math.Round(r.MediaKm)) + " km" : "") + (r.MediaDxKm >= 0 ? " · DX " + Fmt.N((long)Math.Round(r.MediaDxKm)) + " km" : "") + (r.OdxKm >= 0 ? " · ODX " + Fmt.N((long)Math.Round(r.OdxKm)) + " km" : "");
+                m.Nota.Text = Fmt.N(r.Qso) + Lingua.L(" QSO", " QSOs") + (r.MediaKm >= 0 ? Lingua.L(" · media ", " · avg ") + Fmt.N((long)Math.Round(r.MediaKm)) + " km" : "") + (r.MediaDxKm >= 0 ? " · DX " + Fmt.N((long)Math.Round(r.MediaDxKm)) + " km" : "");
                 m.BorderThickness = new Thickness(1, 3, 1, 1); m.BorderBrush = MainWindow.ColoreBanda(r.Banda);
                 carte.Add(m);
             }
