@@ -293,7 +293,7 @@ namespace YaHisto.UI
             var tutteD = righe.SelectMany(r => r.Distanze).ToList();
             tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", tutteD.Count > 0 ? Fmt.N((long)Math.Round(tutteD.Average())) + " km" : "", "", "", "" });
             s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Locatori (JN70)", "Grids (JN70)"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi (JN)", "Fields (JN)"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), Lingua.L("Media DX", "DX avg"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg,
-                new[] { 0.9, 0.9, 0.95, 0.95, 0.75, 1.7, 1.05, 1.05, 1.05, 1.15 }));
+                new[] { 0.85, 0.85, 1.3, 1.0, 1.05, 1.5, 1.0, 1.0, 1.0, 1.05 }));
             string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Locatori a 4 caratteri del corrispondente (JN70); campi = le prime due lettere (JN); distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character grids of the other station (JN70); fields = the first two letters (JN); distances from your locator " +
@@ -311,8 +311,8 @@ namespace YaHisto.UI
                 var mostra = new Button { Content = Lingua.L("mostra", "show"), FontSize = 12, Padding = new Thickness(4, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Pal.BluScuro, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
                 mostra.Click += (o, e) => { elenco.IsVisible = !elenco.IsVisible; mostra.Content = elenco.IsVisible ? Lingua.L("nascondi", "hide") : Lingua.L("mostra", "show"); };
                 var riga = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-                riga.Children.Add(Pal.T("▲ " + sc.Count + Lingua.L(sc.Count == 1 ? " locatore scartato perché incompatibile con il nominativo (non conta per quadrati e ODX)" : " locatori scartati perché incompatibili con il nominativo (non contano per quadrati e ODX)",
-                    sc.Count == 1 ? " locator discarded as incompatible with the callsign (not used for squares and ODX)" : " locators discarded as incompatible with the callsign (not used for squares and ODX)",
+                riga.Children.Add(Pal.T("▲ " + sc.Count + Lingua.L(sc.Count == 1 ? " locatore scartato perché incompatibile con il nominativo (non conta per locatori e ODX)" : " locatori scartati perché incompatibili con il nominativo (non contano per locatori e ODX)",
+                    sc.Count == 1 ? " locator discarded as incompatible with the callsign (not used for grids and ODX)" : " locators discarded as incompatible with the callsign (not used for grids and ODX)",
                     sc.Count == 1 ? " lokator zavrnjen, ker se ne ujema s klicnim znakom (ne šteje za kvadrate in ODX)" : " zavrnjenih lokatorjev, ker se ne ujemajo s klicnim znakom (ne štejejo za kvadrate in ODX)"), 12, null, Pal.Arancio));
                 riga.Children.Add(mostra);
                 s.Children.Add(riga);
