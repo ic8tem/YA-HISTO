@@ -4,12 +4,12 @@
 
 - Finestrina sempre aggiornata: legge solo i QSO aggiunti in coda a `wsjtx_log.adi`; QSO di oggi, QSO/ora, mese, anno, ultimo QSO.
 - Statistiche: mesi e anni (istogramma, mese migliore dell'anno e in media, giorno record, progressivo), mappa di calore,
-  bande e quadrati, DX Marathon (paesi + zone CQ dell'anno).
+  bande e locatori, DX Marathon (paesi + zone CQ dell'anno).
 - Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
 - Giornata di lavoro che comincia all'ora che vuoi (ora locale, predefinita 07:00).
 - Italiano, inglese e sloveno.
 - Finestrina verticale o striscia orizzontale.
-- Locatori incompatibili con il nominativo scartati da quadrati e ODX, con l'elenco da correggere.
+- Locatori incompatibili con il nominativo scartati dai conteggi e dall'ODX, con l'elenco da correggere.
 - Numeri per script esterni: `YA-HISTO --say-qso-wrk-day`, `--say-all`, `--json` (elenco con `--help`).
 
 <p><img src="docs/schermate/01-principale.png" width="260" align="top"> <img src="docs/schermate/02-mesi-e-anni.png" width="560" align="top"></p>

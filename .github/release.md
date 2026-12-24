@@ -7,6 +7,7 @@
 - **Sloveno** (Slovenščina), terza lingua dopo italiano e inglese: automatica dal sistema, oppure nelle Impostazioni o con `--lingua sl`. *Slovenian language.*
 
 **Novità della 0.5.1** / *What's new*:
+- Nomi più chiari nella scheda Bande, che ora si chiama **Bande e locatori**: "Locatori (JN70)" al posto di "Quadrati" e "Campi (JN)", cioè le prime due lettere del locatore. Osservazione di IU5HIU Simona. *Clearer names: "Grids (JN70)" and "Fields (JN)".*
 - Tabelle con colonne di larghezza diversa: "Ultimo nuovo" e "ODX con" non si tagliano più; se una cella resta tagliata (finestra stretta) il testo intero compare passandoci sopra col mouse. Segnalato da IU5HIU Simona. *Wider columns where needed; full text on hover.*
 
 **Dalla 0.5.0**:

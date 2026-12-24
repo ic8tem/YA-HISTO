@@ -20,7 +20,7 @@ namespace YaHisto.UI
         readonly ScrollViewer scorri;
         readonly TextBlock statoSx, statoDx, sottotitolo1, sottotitolo2;
         readonly List<Button> schede = new List<Button>();
-        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e quadrati", "DX Marathon" } : Lingua.Sl ? new[] { "Meseci in leta", "Toplotni zemljevid", "Pasovi in kvadrati", "DX Marathon" } : new[] { "Months and years", "Heat map", "Bands and squares", "DX Marathon" };
+        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e locatori", "DX Marathon" } : Lingua.Sl ? new[] { "Meseci in leta", "Toplotni zemljevid", "Pasovi in lokatorji", "DX Marathon" } : new[] { "Months and years", "Heat map", "Bands and grids", "DX Marathon" };   // locatori, non "quadrati" (IU5HIU Simona)
         public static readonly string[] NomiFile = { "mesi-e-anni", "mappa-di-calore", "bande-e-quadrati", "dx-marathon" };
         int scheda, versioneVista = -1;
         bool riempio;
@@ -271,7 +271,7 @@ namespace YaHisto.UI
                 m.Valore.Inlines = new Avalonia.Controls.Documents.InlineCollection
                 {
                     new Avalonia.Controls.Documents.Run(Fmt.N(r.Quadrati)),
-                    new Avalonia.Controls.Documents.Run(Lingua.L(" quadrati", " squares")) { FontSize = 12, FontWeight = FontWeight.Normal, Foreground = Pal.Grigio }
+                    new Avalonia.Controls.Documents.Run(Lingua.L(" locatori", " grids")) { FontSize = 12, FontWeight = FontWeight.Normal, Foreground = Pal.Grigio }
                 };
                 m.Nota.Text = Fmt.N(r.Qso) + Lingua.L(" QSO", " QSOs") + (r.MediaKm >= 0 ? Lingua.L(" · media ", " · avg ") + Fmt.N((long)Math.Round(r.MediaKm)) + " km" : "") + (r.MediaDxKm >= 0 ? " · DX " + Fmt.N((long)Math.Round(r.MediaDxKm)) + " km" : "");
                 m.BorderThickness = new Thickness(1, 3, 1, 1); m.BorderBrush = MainWindow.ColoreBanda(r.Banda);
@@ -292,13 +292,13 @@ namespace YaHisto.UI
                 r.SogliaDxKm >= 0 ? Fmt.N(r.DxN) + Lingua.L(" QSO oltre ", " QSOs beyond ") + Fmt.N((long)Math.Round(r.SogliaDxKm)) + Lingua.L(" km (media + 2/3)", " km (average + 2/3)") + (r.DxN < Statistiche.MinimoDx ? Lingua.L(": troppo pochi per una media", ": too few for an average") : "") : null, null, null }).ToList();
             var tutteD = righe.SelectMany(r => r.Distanze).ToList();
             tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", tutteD.Count > 0 ? Fmt.N((long)Math.Round(tutteD.Average())) + " km" : "", "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), Lingua.L("Media DX", "DX avg"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg,
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Locatori (JN70)", "Grids (JN70)"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi (JN)", "Fields (JN)"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), Lingua.L("Media DX", "DX avg"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg,
                 new[] { 0.9, 0.9, 0.95, 0.95, 0.75, 1.7, 1.05, 1.05, 1.05, 1.15 }));
-            string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
+            string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Locatori a 4 caratteri del corrispondente (JN70); campi = le prime due lettere (JN); distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
-                (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
+                (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character grids of the other station (JN70); fields = the first two letters (JN); distances from your locator " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(enter it in Settings)") + ".",
-                (y > 0 ? "Obdobje: " + y : "Obdobje: vsa leta") + ". Kvadrati s 4 znaki iz lokatorja sogovornika; razdalje od tvojega lokatorja " +
+                (y > 0 ? "Obdobje: " + y : "Obdobje: vsa leta") + ". Lokatorji sogovornika s 4 znaki (JN70); polja = prvi dve črki (JN); razdalje od tvojega lokatorja " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(vpiši ga v Nastavitve)") + ".");
             s.Children.Add(Pal.T(nota, 11, null, Pal.Grigio));
             // locatori scartati perche' incompatibili con il nominativo (idea di IU5HIU Simona)
@@ -425,8 +425,8 @@ namespace YaHisto.UI
             foreach (int a in pm.Keys.OrderBy(x => x)) sb.AppendLine(a + ";" + string.Join(";", pm[a]) + ";" + pm[a].Sum());
             sb.AppendLine();
             int y = AnnoScelto;
-            sb.AppendLine(Lingua.L("Bande e quadrati (", "Bands and squares (") + (y > 0 ? y.ToString() : Lingua.L("tutti gli anni", "all years")) + ")");
-            sb.AppendLine(Lingua.L("Banda;QSO;Quadrati;Nuovi;Campi;Ultimo nuovo;Distanza media km;Distanza mediana km;Media DX km;QSO DX;Soglia DX km;ODX km;Nominativo ODX", "Band;QSOs;Squares;New;Fields;Last new;Average distance km;Median distance km;DX average km;DX QSOs;DX threshold km;ODX km;ODX callsign"));
+            sb.AppendLine(Lingua.L("Bande e locatori (", "Bands and grids (") + (y > 0 ? y.ToString() : Lingua.L("tutti gli anni", "all years")) + ")");
+            sb.AppendLine(Lingua.L("Banda;QSO;Locatori;Nuovi;Campi;Ultimo nuovo;Distanza media km;Distanza mediana km;Media DX km;QSO DX;Soglia DX km;ODX km;Nominativo ODX", "Band;QSOs;Grids;New;Fields;Last new;Average distance km;Median distance km;DX average km;DX QSOs;DX threshold km;ODX km;ODX callsign"));
             foreach (var r in Statistiche.Bande(A.Tutti, y, A.MioLocatore))
                 sb.AppendLine(Bande.Vista(r.Banda) + ";" + r.Qso + ";" + r.Quadrati + ";" + r.NuoviAnno + ";" + r.Campi + ";" + r.UltimoNuovo + ";" + (r.MediaKm >= 0 ? Math.Round(r.MediaKm).ToString() : "") + ";" + (r.MedianaKm >= 0 ? Math.Round(r.MedianaKm).ToString() : "") + ";" + (r.MediaDxKm >= 0 ? Math.Round(r.MediaDxKm).ToString() : "") + ";" + r.DxN + ";" + (r.SogliaDxKm >= 0 ? Math.Round(r.SogliaDxKm).ToString() : "") + ";" + (r.OdxKm >= 0 ? Math.Round(r.OdxKm).ToString() : "") + ";" + r.OdxCall);
             if (A.Cty != null)
