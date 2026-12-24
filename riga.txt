@@ -1,0 +1,17 @@
+7836
+wrkday=0 hour=0 peak=0 rate=0.0 month=221 year=7836 total=43152 last=OK1KT
+{"version":"0.5.2","utc":"2026-12-24T13:42:59Z","workday_start_utc":"2026-12-24T07:00:00Z","workday_start_local":"07:00","wrkday":0,"hour":0,"peak60":0,"rate":0.0,"on_air_min":0,"month":221,"year":7836,"total":43152,"last":{"call":"OK1KT","band":"2m","mode":"FT8","grid":"JO70","utc":"2026-12-14T16:41:00Z"}}
+YA-HISTO 0.5.2 - QSO counter and ADIF statistics (IC8TEM)
+  --say-qso-wrk-day       QSOs of the work day (from the hour chosen in Settings, local time)
+  --say-qso-hour          QSOs in the last 60 minutes
+  --say-qso-month         QSOs this month (UTC)
+  --say-qso-year          QSOs this year (UTC)
+  --say-qso-total         QSOs in total
+  --say-all               all values on one line (key=value)
+  --json                  all values as JSON
+    with: --adif <file>   ADIF file to read (repeatable; default: the files in Settings)
+          --day-start <hour>  work day start, e.g. 7 or 07:00
+  --lang it|en|sl         program language
+  --version               version
+  --autotest <folder>     engine test without window
+  --schermate <folder>    window images with test data
