@@ -1,14 +1,14 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
-**Novità della 0.5.1** / *What's new*:
+**Novità della 0.5.2** / *What's new*:
+- Nomi più chiari nella scheda Bande, che ora si chiama **Bande e locatori**: "Locatori (JN70)" al posto di "Quadrati" e "Campi (JN)", cioè le prime due lettere del locatore. Osservazione di IU5HIU Simona. *Clearer names: "Grids (JN70)" and "Fields (JN)".*
+- Tabelle con colonne di larghezza diversa: "Ultimo nuovo" e "ODX con" non si tagliano più; se una cella resta tagliata (finestra stretta) il testo intero compare passandoci sopra col mouse. Segnalato da IU5HIU Simona. *Wider columns where needed; full text on hover.*
+
+**Dalla 0.5.1**:
 - Pulsanti **GitHub** (la pagina del programma) e **Ko-fi** nella finestra principale. *GitHub and Ko-fi buttons in the main window.*
 
 **Novità della 0.4.1** / *What's new*:
 - **Sloveno** (Slovenščina), terza lingua dopo italiano e inglese: automatica dal sistema, oppure nelle Impostazioni o con `--lingua sl`. *Slovenian language.*
-
-**Novità della 0.5.1** / *What's new*:
-- Nomi più chiari nella scheda Bande, che ora si chiama **Bande e locatori**: "Locatori (JN70)" al posto di "Quadrati" e "Campi (JN)", cioè le prime due lettere del locatore. Osservazione di IU5HIU Simona. *Clearer names: "Grids (JN70)" and "Fields (JN)".*
-- Tabelle con colonne di larghezza diversa: "Ultimo nuovo" e "ODX con" non si tagliano più; se una cella resta tagliata (finestra stretta) il testo intero compare passandoci sopra col mouse. Segnalato da IU5HIU Simona. *Wider columns where needed; full text on hover.*
 
 **Dalla 0.5.0**:
 - **Media DX per banda**: media delle distanze dei soli QSO oltre la soglia "media + 2/3 della media" (almeno 5 QSO); passando il mouse si vedono soglia e numero di QSO. Anche nelle schede colorate e nel CSV. Idea di IC8TEM. *DX average per band.*
