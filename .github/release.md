@@ -6,7 +6,10 @@
 **Novità della 0.4.1** / *What's new*:
 - **Sloveno** (Slovenščina), terza lingua dopo italiano e inglese: automatica dal sistema, oppure nelle Impostazioni o con `--lingua sl`. *Slovenian language.*
 
-**Novità della 0.5.0** / *What's new*:
+**Novità della 0.5.1** / *What's new*:
+- Tabelle con colonne di larghezza diversa: "Ultimo nuovo" e "ODX con" non si tagliano più; se una cella resta tagliata (finestra stretta) il testo intero compare passandoci sopra col mouse. Segnalato da IU5HIU Simona. *Wider columns where needed; full text on hover.*
+
+**Dalla 0.5.0**:
 - **Media DX per banda**: media delle distanze dei soli QSO oltre la soglia "media + 2/3 della media" (almeno 5 QSO); passando il mouse si vedono soglia e numero di QSO. Anche nelle schede colorate e nel CSV. Idea di IC8TEM. *DX average per band.*
 - **Striscia orizzontale adattabile**: non esce più dallo schermo, anche su Linux col ridimensionamento al 125–150%; si allarga e si stringe col mouse e, se manca spazio, nasconde prima "Media ore op." e poi "Anno". "picco 23" non si taglia più. Segnalato da IU5HIU Simona. *Horizontal strip fits the screen and can be resized.*
 - Tendine Anno e Banda leggibili al passaggio del mouse.

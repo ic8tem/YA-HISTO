@@ -74,10 +74,10 @@ namespace YaHisto.UI
         }
 
         /// <summary>Tabella in stile Excel come in YA-NEC: griglia #D4D4D4, intestazione azzurrina.</summary>
-        public static Grid Tabella(string[] testa, System.Collections.Generic.IList<string[]> righe, int colonneSinistra = 1, System.Collections.Generic.IList<string[]> suggerimenti = null)
+        public static Grid Tabella(string[] testa, System.Collections.Generic.IList<string[]> righe, int colonneSinistra = 1, System.Collections.Generic.IList<string[]> suggerimenti = null, double[] pesi = null)
         {
             var g = new Grid();
-            for (int c = 0; c < testa.Length; c++) g.ColumnDefinitions.Add(new ColumnDefinition(c == 0 ? 1.3 : 1, GridUnitType.Star));
+            for (int c = 0; c < testa.Length; c++) g.ColumnDefinitions.Add(new ColumnDefinition(pesi != null && c < pesi.Length ? pesi[c] : (c == 0 ? 1.3 : 1), GridUnitType.Star));
             for (int r = 0; r <= righe.Count; r++) g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             for (int r = 0; r <= righe.Count; r++)
                 for (int c = 0; c < testa.Length; c++)
@@ -93,6 +93,9 @@ namespace YaHisto.UI
                         Background = r == 0 ? TestaTab : Bianco, BorderBrush = Griglia, Padding = new Thickness(7, 4),
                         BorderThickness = new Thickness(c == 0 ? 1 : 0, r == 0 ? 1 : 0, 1, 1), Child = t
                     };
+                    // testo intero al passaggio del mouse, se la cella lo taglia (segnalato da IU5HIU Simona)
+                    var tt = t;
+                    b.PointerEntered += (o, e) => { if (ToolTip.GetTip(b) == null && tt.Text != null && tt.DesiredSize.Width >= b.Bounds.Width - b.Padding.Left - b.Padding.Right - 1) ToolTip.SetTip(b, tt.Text); };
                     if (r > 0 && suggerimenti != null && r - 1 < suggerimenti.Count && suggerimenti[r - 1] != null && c < suggerimenti[r - 1].Length && !string.IsNullOrEmpty(suggerimenti[r - 1][c]))
                         ToolTip.SetTip(b, suggerimenti[r - 1][c]);
                     Grid.SetRow(b, r); Grid.SetColumn(b, c); g.Children.Add(b);

@@ -292,7 +292,8 @@ namespace YaHisto.UI
                 r.SogliaDxKm >= 0 ? Fmt.N(r.DxN) + Lingua.L(" QSO oltre ", " QSOs beyond ") + Fmt.N((long)Math.Round(r.SogliaDxKm)) + Lingua.L(" km (media + 2/3)", " km (average + 2/3)") + (r.DxN < Statistiche.MinimoDx ? Lingua.L(": troppo pochi per una media", ": too few for an average") : "") : null, null, null }).ToList();
             var tutteD = righe.SelectMany(r => r.Distanze).ToList();
             tab.Add(new[] { Lingua.L("Totale", "Total"), Fmt.N(righe.Sum(r => r.Qso)), "", "", "", "", tutteD.Count > 0 ? Fmt.N((long)Math.Round(tutteD.Average())) + " km" : "", "", "", "" });
-            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), Lingua.L("Media DX", "DX avg"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg));
+            s.Children.Add(Pal.Tabella(new[] { Lingua.L("Banda", "Band"), Lingua.L("QSO", "QSOs"), Lingua.L("Quadrati", "Squares"), Lingua.L("Nuovi ", "New ") + annoNuovi, Lingua.L("Campi", "Fields"), Lingua.L("Ultimo nuovo", "Last new"), Lingua.L("Dist. media", "Avg dist."), Lingua.L("Media DX", "DX avg"), "ODX", Lingua.L("ODX con", "ODX with") }, tab, 1, sugg,
+                new[] { 0.9, 0.9, 0.95, 0.95, 0.75, 1.7, 1.05, 1.05, 1.05, 1.15 }));
             string nota = Lingua.L((y > 0 ? "Periodo: " + y : "Periodo: tutti gli anni") + ". Quadrati a 4 caratteri dal locatore del corrispondente; distanze dal tuo locatore " +
                 (A.MioLocatore != "" ? A.MioLocatore : "(scrivilo in Impostazioni)") + ".",
                 (y > 0 ? "Period: " + y : "Period: all years") + ". 4-character squares from the other station's locator; distances from your locator " +
@@ -305,7 +306,7 @@ namespace YaHisto.UI
             if (sc.Count > 0)
             {
                 var elenco = Pal.Tabella(new[] { Lingua.L("Data", "Date"), Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band"), Lingua.L("Locatore nel log", "Locator in log"), Lingua.L("Paese", "Country"), Lingua.L("Distanza dal paese", "Distance from country") },
-                    sc.Take(500).Select(q => new[] { Fmt.Data(q.Utc), q.Call, Bande.Vista(q.Band), q.Grid, q.Paese != null ? q.Paese.Nome : "", q.DistanzaPaese >= 0 ? Fmt.N((long)Math.Round(q.DistanzaPaese / 100.0) * 100) + " km" : "" }).ToList(), 2);
+                    sc.Take(500).Select(q => new[] { Fmt.Data(q.Utc), q.Call, Bande.Vista(q.Band), q.Grid, q.Paese != null ? q.Paese.Nome : "", q.DistanzaPaese >= 0 ? Fmt.N((long)Math.Round(q.DistanzaPaese / 100.0) * 100) + " km" : "" }).ToList(), 2, null, new[] { 1.2, 1.0, 0.7, 1.1, 1.5, 1.1 });
                 elenco.IsVisible = false;
                 var mostra = new Button { Content = Lingua.L("mostra", "show"), FontSize = 12, Padding = new Thickness(4, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Pal.BluScuro, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
                 mostra.Click += (o, e) => { elenco.IsVisible = !elenco.IsVisible; mostra.Content = elenco.IsVisible ? Lingua.L("nascondi", "hide") : Lingua.L("mostra", "show"); };
@@ -379,7 +380,7 @@ namespace YaHisto.UI
             if (righe.Count > 0)
             {
                 s.Children.Add(Titolo(Lingua.L("Paesi del " + y + " in ordine di arrivo (* = zona stimata)", y + " countries in order worked (* = estimated zone)", "Države leta " + y + " po vrstnem redu (* = ocenjena cona)")));
-                s.Children.Add(Pal.Tabella(new[] { Lingua.L("Paese", "Country"), Lingua.L("Prefisso", "Prefix"), Lingua.L("Zona", "Zone"), Lingua.L("Primo QSO", "First QSO"), Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band") }, righe, 2));
+                s.Children.Add(Pal.Tabella(new[] { Lingua.L("Paese", "Country"), Lingua.L("Prefisso", "Prefix"), Lingua.L("Zona", "Zone"), Lingua.L("Primo QSO", "First QSO"), Lingua.L("Nominativo", "Callsign"), Lingua.L("Banda", "Band") }, righe, 2, null, new[] { 2.2, 0.9, 0.7, 1.0, 1.2, 0.8 }));
             }
             s.Children.Add(new TextBlock
             {
