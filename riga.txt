@@ -1,0 +1,54 @@
+7836
+wrkday=0 hour=0 peak=0 rate=0.0 month=221 year=7836 total=43152 last=OK1KT
+{"version":"0.6.1","utc":"2026-12-30T14:32:40Z","workday_start_utc":"2026-12-30T07:00:00Z","workday_start_local":"07:00","wrkday":0,"hour":0,"peak60":0,"rate":0.0,"on_air_min":0,"month":221,"year":7836,"total":43152,"last":{"call":"OK1KT","band":"2m","mode":"FT8","grid":"JO70","utc":"2026-12-14T16:41:00Z"}}
+YA-HISTO 0.6.1 - QSO counter and ADIF statistics (IC8TEM)
+  --say-qso-wrk-day       QSOs of the work day (from the hour chosen in Settings, local time)
+  --say-qso-hour          QSOs in the last 60 minutes
+  --say-qso-month         QSOs this month (UTC)
+  --say-qso-year          QSOs this year (UTC)
+  --say-qso-total         QSOs in total
+  --say-all               all values on one line (key=value)
+  --json                  all values as JSON
+    with: --adif <file>   ADIF file to read (repeatable; default: the files in Settings)
+          --day-start <hour>  work day start, e.g. 7 or 07:00
+  --lang it|en|sl         program language
+  --version               version
+  --autotest <folder>     engine test without window
+  --schermate <folder>    window images with test data
+ADIF tools (an existing output file is first copied to name.date.bak):
+  --adif-colonne <file>                               fields in the file and how many QSOs use them
+  --adif-pulisci <in> <out> [--profilo minimo|wsjtx|log4om|tutto]   (default: log4om)
+  --adif-togli "APP_*,QSL_*" <in> <out>             removes fields (wildcards allowed)
+  --adif-tieni "CALL,BAND,..." <in> <out>           keeps only those fields, in that order
+  --adif-unisci <out> <in1> <in2> ... [--anche-modo] merges without duplicates
+  --adif-aggiungi FIELD=VALUE <in> <out> [--sovrascrivi]   VALUE =banda, =paese, =zona: computed
+--- strumenti ADIF
+43152 QSO
+CALL                     43152   100%  G7RBT
+GRIDSQUARE               43152   100%  JO01
+MODE                     43152   100%  FT8
+RST_SENT                 43152   100%  -10
+RST_RCVD                 43152   100%  -12
+QSO_DATE                 43152   100%  20190301
+TIME_ON                  43152   100%  093700
+QSO_DATE_OFF             43152   100%  20190301
+TIME_OFF                 43152   100%  093800
+BAND                     43152   100%  2m
+FREQ                     43152   100%  144.174000
+STATION_CALLSIGN         43152   100%  IC8TEM
+MY_GRIDSQUARE            43152   100%  JN70CN
+SUBMODE                   5301    12%  FT4
+written /tmp/at/minimo.adi: 43152 QSO, 10 columns
+written /tmp/at/senza.adi: 43152 QSO, 9 columns
+read 86304 QSOs, duplicates dropped 43152
+written /tmp/at/unito.adi: 43152 QSO, 14 columns
+43152 QSO
+CALL                     43152   100%  G7RBT
+QSO_DATE                 43152   100%  20190301
+TIME_ON                  43152   100%  093700
+BAND                     43152   100%  2m
+FREQ                     43152   100%  144.174000
+MODE                     43152   100%  FT8
+GRIDSQUARE               43152   100%  JO01
+MY_GRIDSQUARE            43152   100%  JN70CN
+SUBMODE                   5301    12%  FT4
