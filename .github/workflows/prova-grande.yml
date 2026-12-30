@@ -1,0 +1,67 @@
+# YA-HISTO - prova degli strumenti ADIF su un log grande "alla Log4OM" (richiesta di IC8TEM, 30/12/2026). Solo a mano.
+name: prova-grande
+on:
+  workflow_dispatch:
+    inputs:
+      qso:
+        description: numero di QSO
+        default: "126000"
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sorgenti
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Compila
+        run: dotnet build YA-HISTO.csproj -c Release -v q -nologo
+      - name: Log di prova
+        run: |
+          mkdir -p /tmp/g && cd /tmp/g
+          /usr/bin/time -f "generato in %e s" python3 $GITHUB_WORKSPACE/tools/genera_log4om.py ${{ inputs.qso }} log4om.adi
+          ls -l log4om.adi; grep -o "<EOR>" log4om.adi | wc -l
+      - name: Strumenti ADIF
+        run: |
+          DLL=$(ls $GITHUB_WORKSPACE/bin/Release/net8.0*/YA-HISTO.dll | head -1); cd /tmp/g
+          T='%e s, memoria massima %M kB'
+          echo "=== colonne"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-colonne log4om.adi > colonne.txt; head -3 colonne.txt; wc -l colonne.txt
+          echo "=== pulisci log4om"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-pulisci log4om.adi senza-log4om.adi --profilo log4om
+          echo "=== pulisci minimo"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-pulisci log4om.adi minimo.adi --profilo minimo
+          echo "=== pulisci wsjtx"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-pulisci log4om.adi wsjtx.adi --profilo wsjtx
+          echo "=== togli"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-togli "APP_*,QSL*,LOTW_*,EQSL_*,MY_*" log4om.adi togli.adi
+          echo "=== unisci con se stesso"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-unisci unito.adi log4om.adi minimo.adi
+          echo "=== statistiche dal file pulito"; /usr/bin/time -f "$T" dotnet "$DLL" --say-all --adif minimo.adi
+          ls -l *.adi
+      - name: Controllo dei file scritti
+        run: |
+          cd /tmp/g
+          python3 - <<'PY'
+          import re
+          def leggi(p):
+              t = open(p, encoding="utf-8").read()
+              t = t[t.upper().index("<EOH>")+5:]
+              rec = [r for r in re.split(r"<eor>", t, flags=re.I) if "<" in r]
+              out = []
+              for r in rec:
+                  d = {}; i = 0
+                  for m in re.finditer(r"<([A-Za-z0-9_]+):(\d+)(?::[^>]*)?>", r):
+                      if m.start() < i: continue
+                      n = int(m.group(2)); d[m.group(1).upper()] = r[m.end():m.end()+n]; i = m.end()+n
+                  out.append(d)
+              return out
+          o = leggi("log4om.adi")
+          for nome in ["senza-log4om.adi", "minimo.adi", "wsjtx.adi", "togli.adi", "unito.adi"]:
+              x = leggi(nome)
+              campi = sorted({k for d in x for k in d})
+              chiave = lambda d: (d.get("CALL"), d.get("QSO_DATE"), d.get("TIME_ON")[:4], d.get("BAND"))
+              uguali = sum(1 for a, b in zip(o, sorted(x, key=lambda d: d["QSO_DATE"]+d["TIME_ON"])) if chiave(a) == chiave(b)) if nome != "unito.adi" else len(x)
+              print("%-18s %7d QSO  %3d campi  APP_: %s  QSL/LOTW/EQSL: %s  stessi QSO dell'originale: %d" % (nome, len(x), len(campi),
+                    any(c.startswith("APP_") for c in campi), any(c.startswith(("QSL_","LOTW_","EQSL_")) for c in campi), uguali))
+              if nome == "minimo.adi": print("   campi:", ",".join(campi))
+              # i valori dei campi tenuti devono essere identici all'originale
+              diff = sum(1 for a, b in zip(o, x) for k in b if k in a and a[k] != b[k]) if nome not in ("unito.adi",) else 0
+              print("   valori diversi dall'originale:", diff)
+          print("originale:", len(o), "QSO,", len({k for d in o for k in d}), "campi")
+          PY
