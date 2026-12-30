@@ -20,8 +20,9 @@ namespace YaHisto.UI
         readonly ScrollViewer scorri;
         readonly TextBlock statoSx, statoDx, sottotitolo1, sottotitolo2;
         readonly List<Button> schede = new List<Button>();
-        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e locatori", "DX Marathon" } : Lingua.Sl ? new[] { "Meseci in leta", "Toplotni zemljevid", "Pasovi in lokatorji", "DX Marathon" } : new[] { "Months and years", "Heat map", "Bands and grids", "DX Marathon" };   // locatori, non "quadrati" (IU5HIU Simona)
-        public static readonly string[] NomiFile = { "mesi-e-anni", "mappa-di-calore", "bande-e-quadrati", "dx-marathon" };
+        public static string[] NomiSchede => Lingua.It ? new[] { "Mesi e anni", "Mappa di calore", "Bande e locatori", "DX Marathon", "Strumenti ADIF" } : Lingua.Sl ? new[] { "Meseci in leta", "Toplotni zemljevid", "Pasovi in lokatorji", "DX Marathon", "Orodja ADIF" } : new[] { "Months and years", "Heat map", "Bands and grids", "DX Marathon", "ADIF tools" };   // locatori, non "quadrati" (IU5HIU Simona)
+        public static readonly string[] NomiFile = { "mesi-e-anni", "mappa-di-calore", "bande-e-quadrati", "dx-marathon", "strumenti-adif" };
+        StrumentiView strumenti;
         int scheda, versioneVista = -1;
         bool riempio;
         List<int> anniCombo = new List<int>();
@@ -36,7 +37,7 @@ namespace YaHisto.UI
             Background = Pal.Fondo; FontFamily = Pal.Inter;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             scheda = (int)A.Imp.GetD("stat_scheda", 0);
-            if (scheda < 0 || scheda > 3) scheda = 0;
+            if (scheda < 0 || scheda > 4) scheda = 0;
 
             cbAnno = new ComboBox { MinWidth = 110, FontSize = 12, CornerRadius = new CornerRadius(14), Background = Pal.Bianco, Foreground = Pal.Testo, BorderBrush = Pal.Bianco };
             cbAnno.Classes.Add("hd");
@@ -91,6 +92,7 @@ namespace YaHisto.UI
 
         public void AggiornaSeCambiato()
         {
+            if (scheda == 4) return;   // gli strumenti ADIF non si ricostruiscono a ogni QSO nuovo: si perderebbero le scelte
             if (A.Versione == versioneVista) return;
             RiempiFiltri(false);
             Ricostruisci();
@@ -153,6 +155,7 @@ namespace YaHisto.UI
                     case 1: c = MappaDiCalore(); break;
                     case 2: c = BandeQuadrati(); break;
                     case 3: c = DxMarathon(); break;
+                    case 4: c = (strumenti ??= new StrumentiView(A, this)).Vista; break;
                     default: c = MesiAnni(); break;
                 }
             }

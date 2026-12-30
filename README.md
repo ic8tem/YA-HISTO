@@ -6,6 +6,7 @@
 - Statistiche: mesi e anni (istogramma, mese migliore dell'anno e in media, giorno record, progressivo), mappa di calore,
   bande e locatori, DX Marathon (paesi + zone CQ dell'anno).
 - Più file insieme senza doppioni, filtri per anno e banda, esportazione CSV.
+- Strumenti ADIF: unisci più file senza doppioni, togli/aggiungi/riordina colonne, profili "Minimo WSJT-X/JTDX" e "Togli Log4OM", anche da riga di comando (`--adif-pulisci log4om.adi pulito.adi`).
 - Giornata di lavoro che comincia all'ora che vuoi (ora locale, predefinita 07:00).
 - Italiano, inglese e sloveno.
 - Finestrina verticale o striscia orizzontale.

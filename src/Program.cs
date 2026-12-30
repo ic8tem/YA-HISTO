@@ -51,8 +51,24 @@ namespace YaHisto
                     "  --version               version\n" +
                     "  --autotest <folder>     engine test without window\n" +
                     "  --schermate <folder>    window images with test data"));
+                Console.WriteLine(Lingua.L(
+                    "Strumenti ADIF (l'uscita non sostituisce mai senza copia: se esiste, prima si fa nome.data.bak):\n" +
+                    "  --adif-colonne <file>                               campi del file e quanti QSO li usano\n" +
+                    "  --adif-pulisci <in> <out> [--profilo minimo|wsjtx|log4om|tutto]   (predefinito: log4om)\n" +
+                    "  --adif-togli \"APP_*,QSL_*\" <in> <out>             toglie i campi (anche con *)\n" +
+                    "  --adif-tieni \"CALL,BAND,...\" <in> <out>           tiene solo quei campi, in quell'ordine\n" +
+                    "  --adif-unisci <out> <in1> <in2> ... [--anche-modo] unisce senza doppioni\n" +
+                    "  --adif-aggiungi CAMPO=VALORE <in> <out> [--sovrascrivi]   VALORE =banda, =paese, =zona: calcolato",
+                    "ADIF tools (an existing output file is first copied to name.date.bak):\n" +
+                    "  --adif-colonne <file>                               fields in the file and how many QSOs use them\n" +
+                    "  --adif-pulisci <in> <out> [--profilo minimo|wsjtx|log4om|tutto]   (default: log4om)\n" +
+                    "  --adif-togli \"APP_*,QSL_*\" <in> <out>             removes fields (wildcards allowed)\n" +
+                    "  --adif-tieni \"CALL,BAND,...\" <in> <out>           keeps only those fields, in that order\n" +
+                    "  --adif-unisci <out> <in1> <in2> ... [--anche-modo] merges without duplicates\n" +
+                    "  --adif-aggiungi FIELD=VALUE <in> <out> [--sovrascrivi]   VALUE =banda, =paese, =zona: computed"));
                 return 0;
             }
+            if (args.Length >= 1 && args[0].StartsWith("--adif-")) return Riga.Strumenti(args);
             if (Riga.E(args)) return Riga.Esegui(args);
             if (args.Length >= 2 && args[0] == "--autotest") return Autotest.Esegui(args[1]);
             Librerie.Prepara();

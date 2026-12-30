@@ -49,6 +49,12 @@ jobs:
           grep -Eq '^[0-9]+$' /tmp/at/riga.txt
           dotnet "$DLL" --say-all --json --day-start 07:00 --adif /tmp/at/data/prova.adi | tee -a /tmp/at/riga.txt
           dotnet "$DLL" --help --lang en | tee -a /tmp/at/riga.txt
+          echo "--- strumenti ADIF" | tee -a /tmp/at/riga.txt
+          dotnet "$DLL" --adif-colonne /tmp/at/data/prova.adi | head -20 | tee -a /tmp/at/riga.txt
+          dotnet "$DLL" --adif-pulisci /tmp/at/data/prova.adi /tmp/at/minimo.adi --profilo minimo | tee -a /tmp/at/riga.txt
+          dotnet "$DLL" --adif-togli "RST_*,STATION_CALLSIGN" /tmp/at/minimo.adi /tmp/at/senza.adi | tee -a /tmp/at/riga.txt
+          dotnet "$DLL" --adif-unisci /tmp/at/unito.adi /tmp/at/data/prova.adi /tmp/at/minimo.adi | tee -a /tmp/at/riga.txt
+          dotnet "$DLL" --adif-colonne /tmp/at/senza.adi | tee -a /tmp/at/riga.txt
       - name: Immagini delle finestre (Xvfb)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb >/dev/null

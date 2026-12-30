@@ -179,6 +179,36 @@ namespace YaHisto
                 }
                 else Info("fuso Europe/Rome non disponibile: prove della giornata di lavoro saltate");
 
+                // strumenti ADIF (30/12/2026)
+                {
+                    string l4o = "Log4OM export<EOH>\n<CALL:5>OK1KT <QSO_DATE:8>20261214 <TIME_ON:6>164100 <BAND:2>2m <FREQ:7>144.174 <MODE:3>FT8 <GRIDSQUARE:4>JO70 <QSL_SENT:1>N <LOTW_QSL_RCVD:1>Y <APP_L4ONG_QSO_ID:4>abcd <COUNTRY:14>Czech Republic <EOR>\n" +
+                                 "<CALL:5>9A1AA <QSO_DATE:8>20261213 <TIME_ON:4>0910 <FREQ:7>144.174 <MODE:4>MFSK <SUBMODE:3>FT4 <GRIDSQUARE:4>JN85 <APP_L4ONG_QSO_ID:4>efgh <EOR>\n";
+                    var r1 = AdifStrumenti.Analizza(l4o, "log4om");
+                    var r2 = AdifStrumenti.Analizza(Prova.Intestazione + Prova.Record(l.Last()), "wsjtx");   // OK1KT 14/12 16:41 2m: doppione
+                    int dop;
+                    var un = AdifStrumenti.Unisci(new[] { r1, r2 }, false, out dop);
+                    Ok(un.Count == 2 && dop == 1, "unione: 3 QSO, 1 doppione (" + un.Count + " tenuti, " + dop + " doppioni)");
+                    Ok(un[0].Get("CALL") == "9A1AA", "unione in ordine di tempo");
+                    var col = AdifStrumenti.Colonne(un).Select(c => c.nome).ToList();
+                    var pr = AdifStrumenti.Profili;
+                    var c4 = AdifStrumenti.Applica(pr.First(p => p.Nome == "log4om"), col);
+                    Ok(!c4.Any(c => c.StartsWith("APP_") || c.StartsWith("QSL_") || c.StartsWith("LOTW_")) && c4.Contains("COUNTRY") && c4.Contains("CALL"), "profilo log4om: via APP_, QSL_, LOTW_; COUNTRY resta");
+                    var cm = AdifStrumenti.Applica(pr.First(p => p.Nome == "minimo"), col);
+                    Ok(cm[0] == "CALL" && !cm.Contains("COUNTRY") && cm.Contains("SUBMODE"), "profilo minimo: " + string.Join(",", cm));
+                    int nb = AdifStrumenti.AggiungiColonna(un, "BAND", "=banda", true, null);
+                    Ok(nb == 1 && un[0].Get("BAND") == "2m", "BAND dalla frequenza solo dove manca");
+                    int nm = AdifStrumenti.AggiungiColonna(un, "MY_GRIDSQUARE", "JN70CN", true, null);
+                    Ok(nm == 1 && un.All(q => q.Get("MY_GRIDSQUARE") == "JN70CN"), "MY_GRIDSQUARE aggiunto dove mancava");
+                    string fo = Path.Combine(AppPaths.DataDir, "pulito.adi");
+                    AdifStrumenti.Scrivi(fo, un, cm);
+                    var rl = AdifStrumenti.Leggi(fo);
+                    Ok(rl.Count == 2 && rl.All(q => q.Get("APP_L4ONG_QSO_ID") == null && q.Get("CALL") != null) && rl[1].Campi[0].Key == "CALL", "file scritto e riletto: 2 QSO, colonne nell'ordine scelto");
+                    string copia = AdifStrumenti.Scrivi(fo, un, cm);
+                    Ok(copia != null && File.Exists(copia), "file esistente: copia .bak prima di sostituirlo");
+                    var qq = Adif.DaRecord(Adif.Record(File.ReadAllText(fo))[1], "x");
+                    Ok(qq != null && qq.Call == "OK1KT" && qq.Band == "2m", "il file scritto si legge anche come log");
+                }
+
                 // lingue
                 Lingua.Imposta("en");
                 Ok(Fmt.N(8904) == "8,904" && Fmt.Mesi[0] == "January" && Fmt.D1(11.4) == "11.4", "inglese: 8,904 · January · 11.4");

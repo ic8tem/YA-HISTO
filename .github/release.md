@@ -1,6 +1,11 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
-**Novità della 0.5.2** / *What's new*:
+**Novità della 0.6.0** / *What's new*:
+- **Strumenti ADIF**, nuova scheda delle statistiche (richiesta di IC8TEM): unisce più file ADIF senza doppioni e in ordine di tempo; elenca le colonne con quanti QSO le usano e permette di toglierle, rimetterle e riordinarle; aggiunge colonne con un valore fisso (per esempio MY_GRIDSQUARE) o calcolate (BAND dalla frequenza, COUNTRY e CQZ da cty.dat), anche solo dove mancano. Salva sempre in un file nuovo; se il file esiste ne fa prima una copia .bak, e per `wsjtx_log.adi` chiede di chiudere WSJT-X. *ADIF tools: merge, remove/add/reorder columns.*
+- **Profili pronti**: "Minimo WSJT-X/JTDX" (solo i campi che leggono davvero WSJT-X, JTDX e NBMODES, verificati nel loro codice), "Come lo scrive WSJT-X", "Togli Log4OM" (via i campi APP_ e quelli di QSL, LoTW, eQSL, Club Log, QRZ), "Tieni tutto". *Ready-made profiles.*
+- **Da riga di comando**: `--adif-colonne`, `--adif-pulisci <in> <out> --profilo minimo|wsjtx|log4om`, `--adif-togli "APP_*,QSL_*"`, `--adif-tieni`, `--adif-unisci`, `--adif-aggiungi CAMPO=VALORE`. *Command line ADIF tools.*
+
+**Dalla 0.5.2**:
 - Nomi più chiari nella scheda Bande, che ora si chiama **Bande e locatori**: "Locatori (JN70)" al posto di "Quadrati" e "Campi (JN)", cioè le prime due lettere del locatore. Osservazione di IU5HIU Simona. *Clearer names: "Grids (JN70)" and "Fields (JN)".*
 - Tabelle con colonne di larghezza diversa: "Ultimo nuovo" e "ODX con" non si tagliano più; se una cella resta tagliata (finestra stretta) il testo intero compare passandoci sopra col mouse. Segnalato da IU5HIU Simona. *Wider columns where needed; full text on hover.*
 
