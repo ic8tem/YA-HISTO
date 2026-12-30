@@ -32,6 +32,7 @@ jobs:
           echo "=== pulisci wsjtx"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-pulisci log4om.adi wsjtx.adi --profilo wsjtx
           echo "=== togli"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-togli "APP_*,QSL*,LOTW_*,EQSL_*,MY_*" log4om.adi togli.adi
           echo "=== unisci con se stesso"; /usr/bin/time -f "$T" dotnet "$DLL" --adif-unisci unito.adi log4om.adi minimo.adi
+          echo "=== statistiche dal file grande originale"; /usr/bin/time -f "$T" dotnet "$DLL" --say-all --adif log4om.adi
           echo "=== statistiche dal file pulito"; /usr/bin/time -f "$T" dotnet "$DLL" --say-all --adif minimo.adi
           ls -l *.adi
       - name: Controllo dei file scritti

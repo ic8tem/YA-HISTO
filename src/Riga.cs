@@ -54,28 +54,29 @@ namespace YaHisto
                 {
                     case "--adif-colonne":
                     {
-                        var l = AdifStrumenti.Leggi(P(0));
-                        Console.WriteLine(l.Count + " QSO");
-                        foreach (var c in AdifStrumenti.Colonne(l))
-                            Console.WriteLine(c.nome.PadRight(22) + c.quanti.ToString().PadLeft(8) + "  " + (l.Count > 0 ? (100.0 * c.quanti / l.Count).ToString("0", CultureInfo.InvariantCulture) + "%" : "").PadLeft(5) + "  " + (c.esempio.Length > 30 ? c.esempio.Substring(0, 30) + "…" : c.esempio));
+                        int nq;
+                        var cc = AdifStrumenti.ColonneFile(P(0), out nq);
+                        Console.WriteLine(nq + " QSO");
+                        foreach (var c in cc)
+                            Console.WriteLine(c.nome.PadRight(22) + c.quanti.ToString().PadLeft(8) + "  " + (nq > 0 ? (100.0 * c.quanti / nq).ToString("0", CultureInfo.InvariantCulture) + "%" : "").PadLeft(5) + "  " + (c.esempio.Length > 30 ? c.esempio.Substring(0, 30) + "…" : c.esempio));
                         return 0;
                     }
                     case "--adif-pulisci":
                     {
                         var pr = AdifStrumenti.Profili.FirstOrDefault(x => x.Nome == profilo) ?? throw new ArgumentException(Lingua.L("profilo sconosciuto: minimo, wsjtx, log4om, tutto", "unknown profile: minimo, wsjtx, log4om, tutto"));
-                        var l = AdifStrumenti.Leggi(P(0));
-                        var col = AdifStrumenti.Applica(pr, AdifStrumenti.Colonne(l).Select(c => c.nome).ToList());
-                        return Salva(P(1), l, col);
+                        int nq;
+                        var col = AdifStrumenti.Applica(pr, AdifStrumenti.ColonneFile(P(0), out nq).Select(c => c.nome).ToList());
+                        return SalvaFlusso(P(0), P(1), col);
                     }
                     case "--adif-togli":
                     case "--adif-tieni":
                     {
                         var schemi = P(0).Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                        var l = AdifStrumenti.Leggi(P(1));
-                        var pres = AdifStrumenti.Colonne(l).Select(c => c.nome).ToList();
+                        int nq;
+                        var pres = AdifStrumenti.ColonneFile(P(1), out nq).Select(c => c.nome).ToList();
                         var col = cmd == "--adif-togli" ? pres.Where(c => !schemi.Any(x => AdifStrumenti.Corrisponde(c, x))).ToList()
                                                         : schemi.SelectMany(x => pres.Where(c => AdifStrumenti.Corrisponde(c, x))).Distinct().ToList();
-                        return Salva(P(2), l, col);
+                        return SalvaFlusso(P(1), P(2), col);
                     }
                     case "--adif-unisci":
                     {
@@ -103,6 +104,16 @@ namespace YaHisto
                 return 2;
             }
             catch (Exception ex) { Console.Error.WriteLine("YA-HISTO: " + ex.Message); return 1; }
+        }
+
+        static int SalvaFlusso(string ingresso, string uscita, List<string> col)
+        {
+            string copia;
+            int n = AdifStrumenti.ScriviFiltrato(ingresso, uscita, col, out copia);
+            Console.WriteLine(Lingua.L("scritto ", "written ") + uscita + ": " + n + " QSO, " + col.Count + Lingua.L(" colonne", " columns"));
+            if (copia != null) Console.WriteLine(Lingua.L("il file c'era gia': copia in ", "the file already existed: copy in ") + copia);
+            if (AdifStrumenti.SembraLogWsjtx(uscita)) Console.WriteLine(Lingua.L("se WSJT-X, JTDX, MSHV o NBMODES sono aperti, chiudili e riaprili per rileggere il log", "if WSJT-X, JTDX, MSHV or NBMODES are open, restart them to reload the log"));
+            return 0;
         }
 
         static int Salva(string uscita, List<RecordAdif> l, List<string> col)

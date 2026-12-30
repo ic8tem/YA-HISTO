@@ -51,6 +51,8 @@ jobs:
           dotnet "$DLL" --help --lang en | tee -a /tmp/at/riga.txt
           echo "--- strumenti ADIF" | tee -a /tmp/at/riga.txt
           dotnet "$DLL" --adif-colonne /tmp/at/data/prova.adi | head -20 | tee -a /tmp/at/riga.txt
+          # il file di prova supera un pezzo di lettura (4 M caratteri): i QSO contati devono essere tutti
+          test "$(dotnet "$DLL" --adif-colonne /tmp/at/data/prova.adi | head -1)" = "$(grep -o -i '<eor>' /tmp/at/data/prova.adi | wc -l) QSO"
           dotnet "$DLL" --adif-pulisci /tmp/at/data/prova.adi /tmp/at/minimo.adi --profilo minimo | tee -a /tmp/at/riga.txt
           dotnet "$DLL" --adif-togli "RST_*,STATION_CALLSIGN" /tmp/at/minimo.adi /tmp/at/senza.adi | tee -a /tmp/at/riga.txt
           dotnet "$DLL" --adif-unisci /tmp/at/unito.adi /tmp/at/data/prova.adi /tmp/at/minimo.adi | tee -a /tmp/at/riga.txt

@@ -136,25 +136,33 @@ namespace YaHisto
                 if (len < Posizione) { Posizione = 0; riletto = true; Letti = 0; }
                 Lunghezza = len; UltimaModifica = fi.LastWriteTimeUtc;
                 if (len == Posizione) return nuovi;
-                byte[] buf;
+                // a pezzi di 8 MB (0.6.1): un log grande non si carica tutto in memoria
                 using (var fs = new FileStream(Percorso, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 {
-                    fs.Seek(Posizione, SeekOrigin.Begin);
-                    long da = len - Posizione;
-                    buf = new byte[da];
-                    int tot = 0;
-                    while (tot < da) { int k = fs.Read(buf, tot, (int)Math.Min(da - tot, 1 << 20)); if (k <= 0) break; tot += k; }
-                    if (tot < da) Array.Resize(ref buf, tot);
+                    while (Posizione < len)
+                    {
+                        fs.Seek(Posizione, SeekOrigin.Begin);
+                        long da = Math.Min(len - Posizione, 8L << 20);
+                        var buf = new byte[da];
+                        int tot = 0;
+                        while (tot < da) { int k = fs.Read(buf, tot, (int)(da - tot)); if (k <= 0) break; tot += k; }
+                        if (tot < da) Array.Resize(ref buf, tot);
+                        int fine = UltimoEor(buf);
+                        if (fine <= 0)
+                        {
+                            if (tot < (8L << 20) || Posizione + tot >= len) break;   // record incompleto in fondo: WSJT-X sta ancora scrivendo
+                            Posizione += tot;   // un pezzo intero senza <eor> (intestazione o testo strano): si salta
+                            continue;
+                        }
+                        string testo = Encoding.UTF8.GetString(buf, 0, fine);
+                        foreach (var r in Adif.Record(testo))
+                        {
+                            var q = Adif.DaRecord(r, Nome);
+                            if (q != null) nuovi.Add(q);
+                        }
+                        Posizione += fine;
+                    }
                 }
-                int fine = UltimoEor(buf);
-                if (fine <= 0) return nuovi;    // nessun record completo (WSJT-X sta ancora scrivendo)
-                string testo = Encoding.UTF8.GetString(buf, 0, fine);
-                foreach (var r in Adif.Record(testo))
-                {
-                    var q = Adif.DaRecord(r, Nome);
-                    if (q != null) nuovi.Add(q);
-                }
-                Posizione += fine;
                 Letti += nuovi.Count;
             }
             catch (Exception ex) { Errore = ex.Message; }

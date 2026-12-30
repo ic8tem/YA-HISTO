@@ -1,6 +1,9 @@
 **YA-HISTO @VER@** - contatore QSO e statistiche dai file ADIF (WSJT-X), a cura di Costantino IC8TEM.
 
-**Novità della 0.6.0** / *What's new*:
+**Novità della 0.6.1** / *What's new*:
+- **Strumenti ADIF molto più leggeri sui log grandi**: provati con un log "alla Log4OM" da 126.000 QSO, 129 colonne e 298 MB. `--adif-pulisci`, `--adif-togli` e `--adif-tieni` ora lavorano a flusso, un QSO alla volta; l'unione e la scheda Strumenti leggono il file a pezzi e conservano i nomi dei campi una volta sola; anche i log sotto controllo si leggono a pezzi di 8 MB. *Much lower memory use on large logs.*
+
+**Dalla 0.6.0**:
 - **Strumenti ADIF**, nuova scheda delle statistiche (richiesta di IC8TEM): unisce più file ADIF senza doppioni e in ordine di tempo; elenca le colonne con quanti QSO le usano e permette di toglierle, rimetterle e riordinarle; aggiunge colonne con un valore fisso (per esempio MY_GRIDSQUARE) o calcolate (BAND dalla frequenza, COUNTRY e CQZ da cty.dat), anche solo dove mancano. Salva sempre in un file nuovo; se il file esiste ne fa prima una copia .bak, e per `wsjtx_log.adi` chiede di chiudere WSJT-X. *ADIF tools: merge, remove/add/reorder columns.*
 - **Profili pronti**: "Minimo WSJT-X/JTDX" (solo i campi che leggono davvero WSJT-X, JTDX e NBMODES, verificati nel loro codice), "Come lo scrive WSJT-X", "Togli Log4OM" (via i campi APP_ e quelli di QSL, LoTW, eQSL, Club Log, QRZ), "Tieni tutto". *Ready-made profiles.*
 - **Da riga di comando**: `--adif-colonne`, `--adif-pulisci <in> <out> --profilo minimo|wsjtx|log4om`, `--adif-togli "APP_*,QSL_*"`, `--adif-tieni`, `--adif-unisci`, `--adif-aggiungi CAMPO=VALORE`. *Command line ADIF tools.*
