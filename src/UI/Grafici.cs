@@ -44,7 +44,8 @@ namespace YaHisto.UI
             double w = Bounds.Width, h = Bounds.Height;
             int n = Valori.Length;
             if (n < 2) return;
-            int max = 1; foreach (int v in Valori) max = Math.Max(max, v);
+            int max = 1, somma = 0; foreach (int v in Valori) { max = Math.Max(max, v); somma += v; }
+            if (somma == 0) return;   // nessun QSO nelle ultime 12 ore: niente riga piatta (segnalato da IU5HIU Simona)
             var pts = new Point[n];
             for (int i = 0; i < n; i++) pts[i] = new Point(i * (w - 4) / (n - 1) + 2, h - 3 - Valori[i] * (h - 8) / (double)max);
             var area = new StreamGeometry();

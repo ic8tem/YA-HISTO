@@ -64,7 +64,9 @@ namespace YaHisto.UI
             Mostra(2, conMedia, 128);
             Mostra(4, conAnno, 128);
             double resto = w - 150 - 16 - 228 - 104 - 122 - 112 - (conMedia ? 128 : 0) - (conAnno ? 128 : 0) - 8 * 6;
-            fila.ColumnDefinitions[0].Width = new GridLength(resto < 170 ? Math.Max(180, 228 - (170 - resto)) : 228);
+            double w0 = resto < 170 ? Math.Max(180, 228 - (170 - resto)) : 228;
+            fila.ColumnDefinitions[0].Width = new GridLength(w0);
+            andamento.IsVisible = w0 >= 215;   // scheda stretta: il grafico coprirebbe il testo
         }
 
         void Mostra(int col, bool si, double larghezza)
@@ -267,7 +269,9 @@ namespace YaHisto.UI
             versioneVista = A.Versione; ultimoMinuto = minuto;
             var o = Statistiche.CalcolaOggi(A.Tutti, now);
             oggiN.Text = Fmt.N(o.Qso);
-            oggiNota.Text = o.UltimaOra > 0 ? "+" + o.UltimaOra + Lingua.L(" nell'ultima ora", " in the last hour") : (o.Qso > 0 ? Lingua.L("nessuno nell'ultima ora", "none in the last hour") : Lingua.L("in attesa del primo QSO", "waiting for the first QSO"));
+            oggiNota.Text = Orizzontale
+                ? (o.UltimaOra > 0 ? "+" + o.UltimaOra + Lingua.L(" ultima ora", " last hour", " zadnja ura") : (o.Qso > 0 ? Lingua.L("nessuno in 1 h", "none in 1 h", "nič v 1 h") : Lingua.L("in attesa", "waiting", "čakam")))
+                : o.UltimaOra > 0 ? "+" + o.UltimaOra + Lingua.L(" nell'ultima ora", " in the last hour") : (o.Qso > 0 ? Lingua.L("nessuno nell'ultima ora", "none in the last hour") : Lingua.L("in attesa del primo QSO", "waiting for the first QSO"));
             andamento.Valori = o.Ore12; andamento.InvalidateVisual();
             rate.Imposta(o.UltimaOra.ToString(), (Orizzontale ? Lingua.L("picco ", "peak ") : Lingua.L("picco oggi ", "today's peak ")) + o.Picco60, o.UltimaOra > 0 ? Pal.Verde : Pal.Testo);
             int min = (int)Math.Round(o.MinutiInAria);
