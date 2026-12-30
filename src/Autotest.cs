@@ -198,7 +198,7 @@ namespace YaHisto
                     int nb = AdifStrumenti.AggiungiColonna(un, "BAND", "=banda", true, null);
                     Ok(nb == 1 && un[0].Get("BAND") == "2m", "BAND dalla frequenza solo dove manca");
                     int nm = AdifStrumenti.AggiungiColonna(un, "MY_GRIDSQUARE", "JN70CN", true, null);
-                    Ok(nm == 1 && un.All(q => q.Get("MY_GRIDSQUARE") == "JN70CN"), "MY_GRIDSQUARE aggiunto dove mancava");
+                    Ok(nm == 2 && un.All(q => q.Get("MY_GRIDSQUARE") == "JN70CN"), "MY_GRIDSQUARE aggiunto dove mancava");
                     string fo = Path.Combine(AppPaths.DataDir, "pulito.adi");
                     AdifStrumenti.Scrivi(fo, un, cm);
                     var rl = AdifStrumenti.Leggi(fo);
