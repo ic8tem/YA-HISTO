@@ -201,7 +201,7 @@ namespace YaHisto.UI
         {
             foreach (var c in pillole.Children.OfType<Button>()) { if ((string)c.Tag == profilo) { if (!c.Classes.Contains("on")) c.Classes.Add("on"); } else c.Classes.Remove("on"); }
             tabella.Children.Clear();
-            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("28,1.6*,1.1*,1.4*,52") };
+            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("28,2.3*,1.1*,1.3*,52") };
             string[] testa = { "", Lingua.L("Campo", "Field", "Polje"), "QSO", Lingua.L("Esempio", "Example", "Primer"), Lingua.L("Ordine", "Order", "Vrstni red") };
             g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             for (int c = 0; c < testa.Length; c++) Cella(g, 0, c, new TextBlock { Text = testa[c], FontSize = 11, Foreground = Pal.Testa2, FontWeight = FontWeight.Medium }, Pal.TestaTab);
