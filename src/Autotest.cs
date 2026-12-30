@@ -190,10 +190,10 @@ namespace YaHisto
                     Ok(un.Count == 2 && dop == 1, "unione: 3 QSO, 1 doppione (" + un.Count + " tenuti, " + dop + " doppioni)");
                     Ok(un[0].Get("CALL") == "9A1AA", "unione in ordine di tempo");
                     var col = AdifStrumenti.Colonne(un).Select(c => c.nome).ToList();
-                    var pr = AdifStrumenti.Profili;
-                    var c4 = AdifStrumenti.Applica(pr.First(p => p.Nome == "log4om"), col);
+                    var prf = AdifStrumenti.Profili;
+                    var c4 = AdifStrumenti.Applica(prf.First(p => p.Nome == "log4om"), col);
                     Ok(!c4.Any(c => c.StartsWith("APP_") || c.StartsWith("QSL_") || c.StartsWith("LOTW_")) && c4.Contains("COUNTRY") && c4.Contains("CALL"), "profilo log4om: via APP_, QSL_, LOTW_; COUNTRY resta");
-                    var cm = AdifStrumenti.Applica(pr.First(p => p.Nome == "minimo"), col);
+                    var cm = AdifStrumenti.Applica(prf.First(p => p.Nome == "minimo"), col);
                     Ok(cm[0] == "CALL" && !cm.Contains("COUNTRY") && cm.Contains("SUBMODE"), "profilo minimo: " + string.Join(",", cm));
                     int nb = AdifStrumenti.AggiungiColonna(un, "BAND", "=banda", true, null);
                     Ok(nb == 1 && un[0].Get("BAND") == "2m", "BAND dalla frequenza solo dove manca");
